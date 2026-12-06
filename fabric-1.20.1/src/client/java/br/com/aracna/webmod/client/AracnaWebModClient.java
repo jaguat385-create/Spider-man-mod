@@ -11,7 +11,7 @@ import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.player.PlayerEntity;\nimport net.minecraft.entity.EntityPose;\nimport net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.text.Text;
@@ -52,7 +52,7 @@ public class AracnaWebModClient implements ClientModInitializer {
                 return;
             }
 
-            PlayerEntity player = client.player;
+            PlayerEntity player = client.player;\n            boolean powered = player.hasStatusEffect(StatusEffects.STRENGTH) && player.hasStatusEffect(StatusEffects.JUMP_BOOST);\n            if (powered && !swinging && !player.isOnGround() && player.getVelocity().y < -0.75D) {\n                player.setPose(EntityPose.FALL_FLYING);\n            } else if (player.getPose() == EntityPose.FALL_FLYING && !player.isFallFlying()) {\n                player.setPose(EntityPose.STANDING);\n            }
             while (toggleLauncher.wasPressed()) {
                 if (hasWebGear(player)) {
                     launcherActive = !launcherActive;
@@ -137,7 +137,7 @@ public class AracnaWebModClient implements ClientModInitializer {
     }
 
     private static void stopSwing() {
-        if (swinging && ClientPlayNetworking.getConnection() != null) {
+        if (swinging && MinecraftClient.getInstance().getNetworkHandler() != null) {
             ClientPlayNetworking.send(WebNetworking.STOP_SWING, PacketByteBufs.empty());
         }
         swinging = false;

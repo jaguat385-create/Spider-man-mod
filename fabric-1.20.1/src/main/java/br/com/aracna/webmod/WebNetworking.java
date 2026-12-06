@@ -47,6 +47,10 @@ public final class WebNetworking {
         ServerTickEvents.END_SERVER_TICK.register(server -> tick(server.getPlayerManager().getPlayerList()));
     }
 
+    public static boolean isSwinging(PlayerEntity player) {
+        return SWINGS.containsKey(player.getUuid());
+    }
+
     private static void startSwing(ServerPlayerEntity player) {
         if (!hasWebShooter(player) || !hasFluid(player)) return;
         HitResult hit = player.raycast(SWING_RANGE, 1.0F, false);
