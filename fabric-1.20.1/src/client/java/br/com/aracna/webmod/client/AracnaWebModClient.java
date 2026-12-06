@@ -1,85 +1,181 @@
 package br.com.aracna.webmod.client;
+
 import br.com.aracna.webmod.AracnaWebMod;
+import br.com.aracna.webmod.WebNetworking;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.HitResult;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.text.Text;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 
 public class AracnaWebModClient implements ClientModInitializer {
- public static boolean launcherActive, cinematicMode, swinging;
- public static int selectedMode, fluidTick, animationTicks, zipCooldown;
- public static Vec3d swingAnchor;
- public static double ropeLength;
- public static final String[] MODES={"Web Swing","Web Zip"};
- private static KeyBinding toggleLauncher,nextMode,fireWeb,cinematic,openPanel;
- public void onInitializeClient(){
-  toggleLauncher=key("key.aracna_webmod.toggle",GLFW.GLFW_KEY_G);
-  nextMode=key("key.aracna_webmod.next_mode",GLFW.GLFW_KEY_V);
-  fireWeb=key("key.aracna_webmod.fire",GLFW.GLFW_KEY_R);
-  cinematic=key("key.aracna_webmod.cinematic",GLFW.GLFW_KEY_F8);
-  openPanel=key("key.aracna_webmod.panel",GLFW.GLFW_KEY_P);
-  ClientTickEvents.END_CLIENT_TICK.register(client->{
-   if(client.player==null||client.world==null)return;
-   PlayerEntity p=client.player;
-   while(toggleLauncher.wasPressed()){
-    if(hasItem(p,AracnaWebMod.WEB_SHOOTER)){launcherActive=!launcherActive;if(!launcherActive)stopSwing();p.sendMessage(Text.literal(launcherActive?"§cLançador ativado":"§7Lançador desativado"),true);}
-    else p.sendMessage(Text.literal("§eEquipe o Lançador de Teia primeiro."),true);
-   }
-   while(nextMode.wasPressed()){selectedMode=(selectedMode+1)%MODES.length;p.sendMessage(Text.literal("§cARACNA §8» §f"+MODES[selectedMode]),true);}
-   while(fireWeb.wasPressed()){if(!launcherActive||!hasFluid(p)){p.sendMessage(Text.literal("§cLançador desligado ou sem fluido!"),true);continue;}if(selectedMode==0)toggleSwing(client);else webZip(client);}
-   while(cinematic.wasPressed()){cinematicMode=!cinematicMode;client.options.hudHidden=cinematicMode;}
-   while(openPanel.wasPressed())client.setScreen(new AracnaControlScreen());
-   if(swinging)tickSwing(client);if(animationTicks>0)animationTicks--;if(zipCooldown>0)zipCooldown--;
-  });
-  HudRenderCallback.EVENT.register((draw,delta)->{
-   MinecraftClient c=MinecraftClient.getInstance();if(c.player==null||!hasItem(c.player,AracnaWebMod.WEB_SHOOTER))return;
-   int x=10,y=10;draw.fill(x-5,y-5,x+166,y+76,0xC910111A);draw.fill(x-5,y-5,x+166,y-3,0xFFE53945);
-   draw.drawText(c.textRenderer,"ARACNA  /  WEB SYSTEM",x,y,0xFFFF5964,true);
-   draw.drawText(c.textRenderer,"MODO  "+MODES[selectedMode],x,y+15,0xFFFFFFFF,true);
-   draw.drawText(c.textRenderer,"G  Lançador     V  Alternar modo",x,y+31,0xFFD7D7E0,true);
-   draw.drawText(c.textRenderer,"R  Usar teia      P  Interface",x,y+44,0xFFD7D7E0,true);
-   draw.drawText(c.textRenderer,"FLUIDO  "+fluidPercent(c.player)+"%",x,y+58,0xFF80D8FF,true);
-  });
- }
- private static KeyBinding key(String t,int k){return KeyBindingHelper.registerKeyBinding(new KeyBinding(t,InputUtil.Type.KEYSYM,k,"category.aracna_webmod.controls"));}
- private static void toggleSwing(MinecraftClient c){
-  PlayerEntity p=c.player;if(swinging){stopSwing();p.swingHand(Hand.MAIN_HAND);p.sendMessage(Text.literal("§7Teia liberada!"),true);return;}
-  HitResult hit=p.raycast(32,1.0F,false);if(hit.getType()!=HitResult.Type.BLOCK){p.sendMessage(Text.literal("§eMire em um bloco para prender a teia."),true);return;}
-  swingAnchor=hit.getPos();Vec3d body=p.getPos().add(0,p.getHeight()*0.65,0);ropeLength=Math.max(3,body.distanceTo(swingAnchor));swinging=true;animationTicks=12;p.swingHand(Hand.MAIN_HAND);
- }
- private static void tickSwing(MinecraftClient c){
-  PlayerEntity p=c.player;if(swingAnchor==null||!hasFluid(p)){stopSwing();return;}
-  Vec3d body=p.getPos().add(0,p.getHeight()*0.65,0),offset=body.subtract(swingAnchor);double d=offset.length();if(d<0.001)return;
-  Vec3d radial=offset.normalize(),v=p.getVelocity().add(0,-0.035,0);v=v.subtract(radial.multiply(v.dotProduct(radial)));
-  if(d>ropeLength)p.setPosition(p.getPos().subtract(radial.multiply(d-ropeLength)));
-  p.setVelocity(v);p.velocityModified=true;
-  Vec3d hand=p.getEyePos().add(p.getRotationVec(1.0F).multiply(-0.35));
-  for(int i=1;i<=8;i++){double t=i/9.0;Vec3d point=hand.lerp(swingAnchor,t);c.world.addParticle(ParticleTypes.SNOWFLAKE,point.x,point.y,point.z,0,0,0);}
-  if(++fluidTick>=20){fluidTick=0;consumeFluid(p,1);}
- }
- private static void webZip(MinecraftClient c){
-  PlayerEntity p=c.player;if(zipCooldown>0){p.sendMessage(Text.literal("§7Web Zip recarregando..."),true);return;}HitResult hit=p.raycast(40,1.0F,false);
-  Vec3d target=hit.getType()==HitResult.Type.BLOCK?hit.getPos():p.getEyePos().add(p.getRotationVec(1).multiply(24));
-  Vec3d dir=target.subtract(p.getPos().add(0,p.getHeight()*0.5,0)).normalize();
-  Vec3d impulse=p.getVelocity().add(dir.multiply(1.35)).add(0,0.10,0);
-  if(impulse.length()>1.85)impulse=impulse.normalize().multiply(1.85);
-  p.setVelocity(impulse);p.velocityModified=true;p.swingHand(Hand.MAIN_HAND);animationTicks=10;zipCooldown=20;consumeFluid(p,4);
- }
- private static void stopSwing(){swinging=false;swingAnchor=null;fluidTick=0;}
- private static boolean hasItem(PlayerEntity p,net.minecraft.item.Item i){return p.getMainHandStack().isOf(i)||p.getOffHandStack().isOf(i);}
- private static ItemStack findFluid(PlayerEntity p){for(int i=0;i<p.getInventory().size();i++){ItemStack s=p.getInventory().getStack(i);if(s.isOf(AracnaWebMod.WEB_FLUID)&&s.getDamage()<s.getMaxDamage())return s;}return ItemStack.EMPTY;}
- private static boolean hasFluid(PlayerEntity p){return !findFluid(p).isEmpty();}
- private static void consumeFluid(PlayerEntity p,int n){ItemStack s=findFluid(p);if(!s.isEmpty())s.damage(n,p,e->e.sendToolBreakStatus(Hand.MAIN_HAND));}
- public static int fluidPercent(PlayerEntity p){if(p==null)return 0;ItemStack s=findFluid(p);return s.isEmpty()?0:100-s.getDamage()*100/Math.max(1,s.getMaxDamage());}
+    public static boolean launcherActive;
+    public static boolean cinematicMode;
+    public static boolean swinging;
+    public static int selectedMode;
+    public static int zipCooldown;
+    public static Vec3d swingAnchor;
+
+    public static final String[] MODES = {"Web Swing", "Web Zip"};
+
+    private static KeyBinding toggleLauncher;
+    private static KeyBinding nextMode;
+    private static KeyBinding useWeb;
+    private static KeyBinding cinematic;
+    private static KeyBinding openPanel;
+    private static boolean swingKeyWasDown;
+
+    @Override
+    public void onInitializeClient() {
+        toggleLauncher = key("key.aracna_webmod.toggle", GLFW.GLFW_KEY_G);
+        nextMode = key("key.aracna_webmod.next_mode", GLFW.GLFW_KEY_V);
+        useWeb = key("key.aracna_webmod.fire", GLFW.GLFW_KEY_R);
+        cinematic = key("key.aracna_webmod.cinematic", GLFW.GLFW_KEY_F8);
+        openPanel = key("key.aracna_webmod.panel", GLFW.GLFW_KEY_P);
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player == null || client.world == null) {
+                swinging = false;
+                swingKeyWasDown = false;
+                swingAnchor = null;
+                return;
+            }
+
+            PlayerEntity player = client.player;
+            while (toggleLauncher.wasPressed()) {
+                if (hasWebGear(player)) {
+                    launcherActive = !launcherActive;
+                    if (!launcherActive) stopSwing();
+                    player.sendMessage(Text.literal(launcherActive
+                            ? "§cLançador ativado" : "§7Lançador desativado"), true);
+                } else {
+                    player.sendMessage(Text.literal("§eEquipe o lançador ou a luva primeiro."), true);
+                }
+            }
+
+            while (nextMode.wasPressed()) {
+                stopSwing();
+                selectedMode = (selectedMode + 1) % MODES.length;
+                player.sendMessage(Text.literal("§cARACNA §8» §f" + MODES[selectedMode]), true);
+            }
+
+            if (launcherActive && hasWebGear(player) && selectedMode == 0) {
+                boolean held = useWeb.isPressed();
+                if (held && !swingKeyWasDown) beginSwing(client);
+                if (!held && swingKeyWasDown) stopSwing();
+                swingKeyWasDown = held;
+            } else {
+                if (swingKeyWasDown) stopSwing();
+                swingKeyWasDown = false;
+                while (useWeb.wasPressed()) {
+                    if (!launcherActive || !hasWebGear(player) || !hasFluid(player)) {
+                        player.sendMessage(Text.literal("§cLançador desligado ou sem fluido!"), true);
+                        continue;
+                    }
+                    if (selectedMode == 1 && zipCooldown <= 0) {
+                        ClientPlayNetworking.send(WebNetworking.WEB_ZIP, PacketByteBufs.empty());
+                        zipCooldown = 14;
+                    }
+                }
+            }
+
+            while (cinematic.wasPressed()) {
+                cinematicMode = !cinematicMode;
+                client.options.hudHidden = cinematicMode;
+            }
+            while (openPanel.wasPressed()) client.setScreen(new AracnaControlScreen());
+
+            if (zipCooldown > 0) zipCooldown--;
+            if (swinging && swingAnchor != null) renderRopeParticles(client);
+        });
+
+        HudRenderCallback.EVENT.register((draw, tickDelta) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player == null || !hasWebGear(client.player)) return;
+
+            int x = 10;
+            int y = 10;
+            int fluid = fluidPercent(client.player);
+            draw.fill(x - 6, y - 6, x + 174, y + 79, 0xD90B0D14);
+            draw.fill(x - 6, y - 6, x + 174, y - 3, 0xFFE53945);
+            draw.drawText(client.textRenderer, "ARACNA  /  WEB SYSTEM", x, y, 0xFFFF5964, true);
+            draw.drawText(client.textRenderer, "MODO  " + MODES[selectedMode], x, y + 15, 0xFFFFFFFF, true);
+            draw.drawText(client.textRenderer, "G  Lançador     V  Alternar modo", x, y + 31, 0xFFD7D7E0, true);
+            draw.drawText(client.textRenderer, "R  Usar teia      P  Interface", x, y + 44, 0xFFD7D7E0, true);
+            draw.fill(x, y + 62, x + 150, y + 67, 0xFF30333D);
+            draw.fill(x, y + 62, x + (150 * fluid / 100), y + 67, fluid > 25 ? 0xFF62C9E8 : 0xFFE85B62);
+            draw.drawText(client.textRenderer, "FLUIDO  " + fluid + "%", x + 155, y + 60, 0xFF80D8FF, true);
+        });
+    }
+
+    private static KeyBinding key(String translation, int keyCode) {
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                translation, InputUtil.Type.KEYSYM, keyCode, "category.aracna_webmod.controls"));
+    }
+
+    private static void beginSwing(MinecraftClient client) {
+        PlayerEntity player = client.player;
+        if (player == null || !hasFluid(player)) return;
+        HitResult hit = player.raycast(45.0D, 1.0F, false);
+        if (hit.getType() != HitResult.Type.BLOCK) return;
+
+        swingAnchor = hit.getPos();
+        swinging = true;
+        ClientPlayNetworking.send(WebNetworking.START_SWING, PacketByteBufs.empty());
+        player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+    }
+
+    private static void stopSwing() {
+        if (swinging && ClientPlayNetworking.getConnection() != null) {
+            ClientPlayNetworking.send(WebNetworking.STOP_SWING, PacketByteBufs.empty());
+        }
+        swinging = false;
+        swingAnchor = null;
+    }
+
+    private static void renderRopeParticles(MinecraftClient client) {
+        PlayerEntity player = client.player;
+        if (player == null || client.world == null || swingAnchor == null) return;
+        Vec3d hand = player.getEyePos().add(player.getRotationVec(1.0F).multiply(-0.28D));
+        for (int i = 1; i <= 12; i++) {
+            Vec3d point = hand.lerp(swingAnchor, i / 13.0D);
+            client.world.addParticle(ParticleTypes.END_ROD, point.x, point.y, point.z, 0.0D, 0.0D, 0.0D);
+        }
+    }
+
+    private static boolean hasWebGear(PlayerEntity player) {
+        return player.getMainHandStack().isOf(AracnaWebMod.WEB_SHOOTER)
+                || player.getOffHandStack().isOf(AracnaWebMod.WEB_SHOOTER)
+                || player.getMainHandStack().isOf(AracnaWebMod.WEB_GLOVE)
+                || player.getOffHandStack().isOf(AracnaWebMod.WEB_GLOVE);
+    }
+
+    private static boolean hasFluid(PlayerEntity player) {
+        return !findFluid(player).isEmpty();
+    }
+
+    private static ItemStack findFluid(PlayerEntity player) {
+        for (int slot = 0; slot < player.getInventory().size(); slot++) {
+            ItemStack stack = player.getInventory().getStack(slot);
+            if (stack.isOf(AracnaWebMod.WEB_FLUID) && stack.getDamage() < stack.getMaxDamage()) return stack;
+        }
+        return ItemStack.EMPTY;
+    }
+
+    public static int fluidPercent(PlayerEntity player) {
+        if (player == null) return 0;
+        ItemStack stack = findFluid(player);
+        return stack.isEmpty() ? 0 : 100 - stack.getDamage() * 100 / Math.max(1, stack.getMaxDamage());
+    }
 }
