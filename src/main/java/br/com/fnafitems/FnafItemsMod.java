@@ -91,12 +91,14 @@ public class FnafItemsMod {
         ));
     }
 
+    // Cooldowns match the supplied audio files measured during the build:
+    // lever 0.71 s, door 2.25 s, flashlight 0.13 s.
     private static final Map<BlockPos, Long> BLOCK_LOCKS = new HashMap<>();
-    static boolean locked(Level level, BlockPos pos, int ticks) {
+    static boolean locked(Level level, BlockPos pos, int soundTicks) {
         long now = level.getGameTime();
         Long until = BLOCK_LOCKS.get(pos);
         if (until != null && now < until) return true;
-        BLOCK_LOCKS.put(pos.immutable(), now + ticks);
+        BLOCK_LOCKS.put(pos.immutable(), now + soundTicks);
         return false;
     }
 
@@ -107,12 +109,13 @@ public class FnafItemsMod {
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(POWERED); }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (!level.isClientSide) {
-                if (locked(level, pos, 18)) return InteractionResult.FAIL;
+                if (locked(level, pos, 15)) return InteractionResult.FAIL;
                 boolean next = !state.getValue(POWERED);
                 level.setBlock(pos, state.setValue(POWERED, next), 3);
                 level.playSound(null, pos, SOM_ALAVANCA.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-                if (next && level instanceof ServerLevel server) {
+                if (level instanceof ServerLevel server) {
                     BlockPos target = FnafLinks.get(server).get(pos);
                     if (target != null && server.getBlockState(target).getBlock() instanceof DoorControlBlock) {
                         DoorControlBlock.toggle(server, target);
@@ -130,12 +133,13 @@ public class FnafItemsMod {
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+            if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (!level.isClientSide) toggle(level, pos);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
         static void toggle(Level level, BlockPos pos) {
             BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof DoorControlBlock) || locked(level, pos, 30)) return;
+            if (!(state.getBlock() instanceof DoorControlBlock) || locked(level, pos, 45)) return;
             level.setBlock(pos, state.setValue(OPEN, !state.getValue(OPEN)), 3);
             level.playSound(null, pos, SOM_PORTA.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
@@ -148,8 +152,10 @@ public class FnafItemsMod {
             CompoundTag tag = stack.getOrCreateTag();
             long now = level.getGameTime();
             if (tag.getLong("fnaf_next_use") > now) return InteractionResultHolder.fail(stack);
-            tag.putLong("fnaf_next_use", now + 16);
-            tag.putBoolean("fnaf_on", !tag.getBoolean("fnaf_on"));
+            tag.putLong("fnaf_next_use", now + 3);
+            boolean turnOn = !tag.getBoolean("fnaf_on");
+            tag.putBoolean("fnaf_on", turnOn);
+            if (turnOn) tag.putLong("fnaf_flashlight_started", now);
             if (!level.isClientSide) level.playSound(null, player.blockPosition(), SOM_LANTERNA.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }

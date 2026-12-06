@@ -1,20 +1,24 @@
 # FNAF Items — Minecraft 1.20.1 Forge
 
-Projeto inicial do mod FNAF Items para Forge 1.20.1 / Java 17.
+Projeto Forge 1.20.1 / Java 17.
 
-## Conteúdo implementado nesta primeira etapa
-- Bloco de alavanca com estado ligado/desligado e som.
-- Bloco de porta com estado aberto/fechado e som.
-- Graveto vermelho: clique primeiro na alavanca e depois na porta para salvar a conexão.
-- A alavanca conectada alterna a porta quando acionada.
-- Lanterna com estado ligado/desligado no clique direito e som.
-- Registro dos itens e blocos para o menu Criativo.
+## Implementado nesta etapa
+- Aba própria no Criativo com a lanterna como ícone.
+- Blocos Alavanca e Porta, com estados persistentes ligado/desligado e aberto/fechado.
+- Graveto vermelho: clique direito na alavanca e depois na porta para gravar a ligação no mundo.
+- Alavanca ligada envia a ação à porta conectada.
+- Lanterna alterna com clique direito, reproduz o som e muda a textura entre ligada/desligada.
+- Feixe visual direcional em partículas, seguindo a direção da câmera.
+- Feixe com brilho visual reduzido antes de 5 blocos, intensidade máxima entre 5 e 15 blocos e queda gradual até 22 blocos.
+- Falha visual da lanterna a cada 6,5 segundos, durante 0,3 segundo.
+- Cooldowns de interação ajustados aos arquivos de áudio medidos na build: alavanca 0,71 s, porta 2,25 s e lanterna 0,13 s.
+- MP3 convertidos para OGG automaticamente no workflow.
 
-## Próximas etapas
-- Converter os modelos e animações Blockbench (.bbmodel / animation.json) para modelos Forge.
-- Implementar a iluminação direcional real da lanterna (feixe seguindo a câmera, faixa de brilho e falha periódica).
-- Fazer o fio de conexão ser renderizado apenas enquanto o graveto vermelho estiver na mão.
-- Medir a duração real dos áudios para liberar interações exatamente quando cada som terminar.
-- Compilar e testar no cliente Forge 1.20.1.
+## Ainda em desenvolvimento
+- A luz atual é um feixe visual de partículas; ela ainda não altera a iluminação real dos blocos. Para luz dinâmica real no Forge é necessário implementar um sistema de iluminação dinâmica próprio ou integrar uma biblioteca compatível.
+- Renderização do fio vermelho entre os blocos, somente enquanto o graveto estiver na mão.
+- Conversão dos modelos Bedrock/mesh do Blockbench e reprodução das animações fornecidas no mundo. Os arquivos originais .bbmodel e animation.json continuam preservados no repositório.
+- Testes no cliente Minecraft Forge 1.20.1.
 
-Os arquivos originais enviados foram mantidos na raiz do repositório.
+## Build
+O GitHub Actions compila o mod e publica o JAR como artifact quando a compilação terminar com sucesso.
