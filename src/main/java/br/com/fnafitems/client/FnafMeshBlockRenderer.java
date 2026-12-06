@@ -28,6 +28,8 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
     private static final Map<String, MeshData> CACHE = new HashMap<>();
     private static final Map<FnafMeshBlockEntity, AnimationTrack> ANIMATIONS = new WeakHashMap<>();
 
+    public FnafMeshBlockRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {}
+
     @Override
     public void render(FnafMeshBlockEntity entity, float partialTick, PoseStack poseStack,
                        MultiBufferSource buffers, int packedLight, int packedOverlay) {
