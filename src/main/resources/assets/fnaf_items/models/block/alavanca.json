@@ -1,1 +1,1 @@
-{"parent":"minecraft:block/cube_all","textures":{"all":"fnaf_items:block/alavanca"}}
+{"loader":"forge:obj","model":"fnaf_items:models/block/alavanca_off.obj","flip_v":true,"ambientToFullbright":false}
