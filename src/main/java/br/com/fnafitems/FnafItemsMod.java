@@ -1,5 +1,6 @@
 package br.com.fnafitems;
 
+import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -26,74 +27,68 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraftforge.registries.RegisterEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.minecraft.core.Registry;
 
 import java.util.HashMap;
 import java.util.Map;
 
-@Mod(FnafItemsMod.MOD_ID)
-public class FnafItemsMod {
+public class FnafItemsMod implements ModInitializer {
     public static final String MOD_ID = "fnaf_items";
-    public static final DeferredRegister<Block> BLOCKS = DeferredRegister.create(ForgeRegistries.BLOCKS, MOD_ID);
-    public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MOD_ID);
-    public static final DeferredRegister<SoundEvent> SOUNDS = DeferredRegister.create(ForgeRegistries.SOUND_EVENTS, MOD_ID);
+    public static final ResourceLocation ALAVANCA_ID = id("alavanca");
+    public static final ResourceLocation PORTA_ID = id("porta");
+    public static final ResourceLocation LANTERNA_ID = id("lanterna");
+    public static final ResourceLocation GRAVETO_ID = id("graveto_vermelho");
 
     public static final BooleanProperty POWERED = BooleanProperty.create("powered");
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
 
-    public static final RegistryObject<Block> ALAVANCA = BLOCKS.register("alavanca",
-            () -> new SwitchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
-    public static final RegistryObject<Block> PORTA = BLOCKS.register("porta",
-            () -> new DoorControlBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F).sound(SoundType.WOOD).noOcclusion()));
+    public static Block ALAVANCA;
+    public static Block PORTA;
+    public static Item ALAVANCA_ITEM;
+    public static Item PORTA_ITEM;
+    public static Item LANTERNA;
+    public static Item GRAVETO_VERMELHO;
+    public static SoundEvent SOM_ALAVANCA;
+    public static SoundEvent SOM_PORTA;
+    public static SoundEvent SOM_LANTERNA;
 
-    public static final RegistryObject<Item> ALAVANCA_ITEM = ITEMS.register("alavanca",
-            () -> new BlockItem(ALAVANCA.get(), new Item.Properties()));
-    public static final RegistryObject<Item> PORTA_ITEM = ITEMS.register("porta",
-            () -> new BlockItem(PORTA.get(), new Item.Properties()));
-    public static final RegistryObject<Item> LANTERNA = ITEMS.register("lanterna", () -> new FlashlightItem(new Item.Properties().stacksTo(1)));
-    public static final RegistryObject<Item> GRAVETO_VERMELHO = ITEMS.register("graveto_vermelho", () -> new LinkStickItem(new Item.Properties().stacksTo(1)));
-
-    public static final RegistryObject<SoundEvent> SOM_ALAVANCA = sound("alavanca");
-    public static final RegistryObject<SoundEvent> SOM_PORTA = sound("porta");
-    public static final RegistryObject<SoundEvent> SOM_LANTERNA = sound("lanterna");
-
-    private static RegistryObject<SoundEvent> sound(String name) {
-        ResourceLocation id = new ResourceLocation(MOD_ID, name);
-        return SOUNDS.register(name, () -> SoundEvent.createVariableRangeEvent(id));
-    }
-
-    public FnafItemsMod() {
-        IEventBus bus = FMLJavaModLoadingContext.get().getModEventBus();
-        BLOCKS.register(bus);
-        ITEMS.register(bus);
-        SOUNDS.register(bus);
-        bus.addListener(this::registerCreativeTab);
-    }
-
-    private void registerCreativeTab(RegisterEvent event) {
-        event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(
-                new ResourceLocation(MOD_ID, "fnaf"),
-                CreativeModeTab.builder()
-                        .title(Component.translatable("itemGroup.fnaf_items"))
-                        .icon(() -> new ItemStack(LANTERNA.get()))
-                        .displayItems((parameters, output) -> {
-                            output.accept(LANTERNA.get());
-                            output.accept(ALAVANCA_ITEM.get());
-                            output.accept(PORTA_ITEM.get());
-                            output.accept(GRAVETO_VERMELHO.get());
-                        }).build()
-        ));
-    }
-
-    // Cooldowns match the supplied audio files measured during the build:
-    // lever 0.71 s, door 2.25 s, flashlight 0.13 s.
     private static final Map<BlockPos, Long> BLOCK_LOCKS = new HashMap<>();
+
+    private static ResourceLocation id(String path) { return new ResourceLocation(MOD_ID, path); }
+
+    @Override
+    public void onInitialize() {
+        ALAVANCA = Registry.register(Registries.BLOCK, ALAVANCA_ID,
+                new SwitchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
+        PORTA = Registry.register(Registries.BLOCK, PORTA_ID,
+                new DoorControlBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F).sound(SoundType.WOOD).noOcclusion()));
+
+        ALAVANCA_ITEM = Registry.register(Registries.ITEM, ALAVANCA_ID, new BlockItem(ALAVANCA, new Item.Properties()));
+        PORTA_ITEM = Registry.register(Registries.ITEM, PORTA_ID, new BlockItem(PORTA, new Item.Properties()));
+        LANTERNA = Registry.register(Registries.ITEM, LANTERNA_ID, new FlashlightItem(new Item.Properties().stacksTo(1)));
+        GRAVETO_VERMELHO = Registry.register(Registries.ITEM, GRAVETO_ID, new LinkStickItem(new Item.Properties().stacksTo(1)));
+
+        SOM_ALAVANCA = registerSound("alavanca");
+        SOM_PORTA = registerSound("porta");
+        SOM_LANTERNA = registerSound("lanterna");
+
+        CreativeModeTab tab = CreativeModeTab.builder()
+                .title(Component.translatable("itemGroup.fnaf_items"))
+                .icon(() -> new ItemStack(LANTERNA))
+                .displayItems((parameters, output) -> {
+                    output.accept(LANTERNA);
+                    output.accept(ALAVANCA_ITEM);
+                    output.accept(PORTA_ITEM);
+                    output.accept(GRAVETO_VERMELHO);
+                }).build();
+        Registry.register(Registries.CREATIVE_MODE_TAB, id("fnaf"), tab);
+    }
+
+    private static SoundEvent registerSound(String name) {
+        ResourceLocation soundId = id(name);
+        return Registry.register(Registries.SOUND_EVENT, soundId, SoundEvent.createVariableRangeEvent(soundId));
+    }
+
     static boolean locked(Level level, BlockPos pos, int soundTicks) {
         long now = level.getGameTime();
         Long until = BLOCK_LOCKS.get(pos);
@@ -103,7 +98,7 @@ public class FnafItemsMod {
     }
 
     public static class SwitchBlock extends Block {
-        public SwitchBlock(BlockBehaviour.Properties properties) {
+        public SwitchBlock(Properties properties) {
             super(properties);
             registerDefaultState(defaultBlockState().setValue(POWERED, false));
         }
@@ -114,7 +109,7 @@ public class FnafItemsMod {
                 if (locked(level, pos, 15)) return InteractionResult.FAIL;
                 boolean next = !state.getValue(POWERED);
                 level.setBlock(pos, state.setValue(POWERED, next), 3);
-                level.playSound(null, pos, SOM_ALAVANCA.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                level.playSound(null, pos, SOM_ALAVANCA, SoundSource.BLOCKS, 1.0F, 1.0F);
                 if (level instanceof ServerLevel server) {
                     BlockPos target = FnafLinks.get(server).get(pos);
                     if (target != null && server.getBlockState(target).getBlock() instanceof DoorControlBlock) {
@@ -127,7 +122,7 @@ public class FnafItemsMod {
     }
 
     public static class DoorControlBlock extends Block {
-        public DoorControlBlock(BlockBehaviour.Properties properties) {
+        public DoorControlBlock(Properties properties) {
             super(properties);
             registerDefaultState(defaultBlockState().setValue(OPEN, false));
         }
@@ -141,7 +136,7 @@ public class FnafItemsMod {
             BlockState state = level.getBlockState(pos);
             if (!(state.getBlock() instanceof DoorControlBlock) || locked(level, pos, 45)) return;
             level.setBlock(pos, state.setValue(OPEN, !state.getValue(OPEN)), 3);
-            level.playSound(null, pos, SOM_PORTA.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, pos, SOM_PORTA, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
 
@@ -156,7 +151,7 @@ public class FnafItemsMod {
             boolean turnOn = !tag.getBoolean("fnaf_on");
             tag.putBoolean("fnaf_on", turnOn);
             if (turnOn) tag.putLong("fnaf_flashlight_started", now);
-            if (!level.isClientSide) level.playSound(null, player.blockPosition(), SOM_LANTERNA.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
+            if (!level.isClientSide) level.playSound(null, player.blockPosition(), SOM_LANTERNA, SoundSource.PLAYERS, 1.0F, 1.0F);
             return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
         }
         @Override public ItemStack getDefaultInstance() {
