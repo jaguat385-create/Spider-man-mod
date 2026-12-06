@@ -86,7 +86,21 @@ public final class WebGameplay {
         if (action == 1) { // launcher firing
             if (!data.getBoolean("aracna_launcher") || !hasItem(player, AracnaWebMod.WEB_SHOOTER)) return;
             long next = data.getLong("aracna_fire_cd");
-            if (now < next || !consumeFluid(player)) return;
+            if (now < next) return;
+            ItemStack launcher = player.getHeldItemMainhand().getItem() == AracnaWebMod.WEB_SHOOTER ? player.getHeldItemMainhand() : player.getHeldItemOffhand();
+            if (launcher.isEmpty() || launcher.getItem() != AracnaWebMod.WEB_SHOOTER) return;
+            NBTTagCompound launcherData = launcher.getTagCompound();
+            if (launcherData == null) { launcherData = new NBTTagCompound(); launcher.setTagCompound(launcherData); }
+            int ammo = launcherData.getInteger("aracna_ammo");
+            if (ammo <= 0) {
+                if (!consumeFluid(player)) {
+                    player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§cSem Fluido de Teia para recarregar."), true);
+                    return;
+                }
+                ammo = 20;
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§aCartucho recarregado: 20 disparos."), true);
+            }
+            launcherData.setInteger("aracna_ammo", ammo - 1);
             data.setLong("aracna_fire_cd", now + (mode == 1 ? 14 : 30));
             RayTraceResult hit = player.rayTrace(40.0D, 1.0F);
             if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) return;
@@ -181,13 +195,30 @@ public final class WebGameplay {
             player.motionY = Math.max(player.motionY, 0.16D);
             player.fallDistance = 0;
         }
+        if (data.getBoolean("aracna_glove_equipped")) {
+            long lastUse = data.getLong("aracna_glove_last_use");
+            if (now - lastUse >= 2400L) {
+                data.setBoolean("aracna_glove_equipped", false);
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§eLuva guardada por inatividade."), true);
+            }
+            if (data.getInteger("aracna_glove_uses") <= 0) {
+                data.setBoolean("aracna_glove_equipped", false);
+                data.setLong("aracna_glove_ready", now + 1800L);
+                player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§cLuva esgotada. Retorna em 1min30s."), true);
+            }
+        }
         if (data.getBoolean("aracna_pose_release") && player.ticksExisted % 12 == 0) data.setBoolean("aracna_pose_release", false);
     }
 
     @SubscribeEvent public void gloveDamage(LivingHurtEvent event) {
         if (!(event.getSource().getTrueSource() instanceof EntityPlayerMP)) return;
         EntityPlayerMP player = (EntityPlayerMP)event.getSource().getTrueSource();
-        if (hasItem(player, AracnaWebMod.WEB_GLOVE)) event.setAmount(event.getAmount() * 1.65F);
+        NBTTagCompound data = player.getEntityData();
+        if (data.getBoolean("aracna_glove_equipped") && data.getInteger("aracna_glove_uses") > 0) {
+            event.setAmount(event.getAmount() * 1.65F);
+            data.setInteger("aracna_glove_uses", data.getInteger("aracna_glove_uses") - 1);
+            data.setLong("aracna_glove_last_use", player.world.getTotalWorldTime());
+        }
     }
 
     public static class EntityWebProjectile extends EntityThrowable {
@@ -209,14 +240,19 @@ public final class WebGameplay {
         }
     }
 
-    public static class BlockTemporaryWeb extends BlockWeb {
-        public BlockTemporaryWeb() { setHardness(0.0F); setResistance(0.0F); setLightOpacity(1); }
+    public static class BlockTemporaryWeb extends Block {
+        public BlockTemporaryWeb() { super(Material.CLOTH); setHardness(0.2F); setResistance(0.2F); setLightOpacity(1); setSoundType(net.minecraft.block.SoundType.CLOTH); }
         @Override public void onBlockAdded(World world, BlockPos pos, IBlockState state) {
             if (!world.isRemote) world.scheduleUpdate(pos, this, 600);
         }
         @Override public void updateTick(World world, BlockPos pos, IBlockState state, java.util.Random random) {
             if (!world.isRemote) world.setBlockToAir(pos);
         }
+        @Override public net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox(IBlockState state, World world, BlockPos pos) {
+            return FULL_BLOCK_AABB;
+        }
+        @Override public boolean isOpaqueCube(IBlockState state) { return false; }
+        @Override public boolean isFullCube(IBlockState state) { return false; }
         @Override public net.minecraft.item.Item getItemDropped(IBlockState state, java.util.Random rand, int fortune) {
             return net.minecraft.init.Items.AIR;
         }
