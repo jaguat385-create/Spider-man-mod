@@ -17,7 +17,8 @@ import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 public class AracnaWebMod {
     public static final String MODID = "aracna_webmod";
     public static final String NAME = "Aracna Web Mod";
-    public static final String VERSION = "0.2.0";
+    public static final String VERSION = "0.3.0";
+    public static AracnaWebMod instance;
 
     public static final CreativeTabs TAB = new CreativeTabs("aracna_webmod") {
         @Override public ItemStack createIcon() { return new ItemStack(WEB_SHOOTER); }
@@ -30,7 +31,7 @@ public class AracnaWebMod {
     public static Item WEB_GLOVE;
     public static Item WEB_FLUID;
 
-    @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) { proxy.preInit(); }
+    @Mod.EventHandler public void preInit(FMLPreInitializationEvent event) { instance = this; br.com.aracna.webmod.gameplay.WebGameplay.register(); proxy.preInit(); }
     @Mod.EventHandler public void init(FMLInitializationEvent event) { proxy.init(); }
 
     @SubscribeEvent
