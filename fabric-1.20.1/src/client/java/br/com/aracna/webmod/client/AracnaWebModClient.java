@@ -38,7 +38,7 @@ public class AracnaWebModClient implements ClientModInitializer {
    }
    while(nextMode.wasPressed()){selectedMode=(selectedMode+1)%MODES.length;p.sendMessage(Text.literal("§cARACNA §8» §f"+MODES[selectedMode]),true);}
    while(fireWeb.wasPressed()){if(!launcherActive||!hasFluid(p)){p.sendMessage(Text.literal("§cLançador desligado ou sem fluido!"),true);continue;}if(selectedMode==0)toggleSwing(client);else webZip(client);}
-   while(cinematic.wasPressed()){cinematicMode=!cinematicMode;client.options.setHudHidden(cinematicMode);}
+   while(cinematic.wasPressed()){cinematicMode=!cinematicMode;client.options.hudHidden=cinematicMode;}
    while(openPanel.wasPressed())client.setScreen(new AracnaControlScreen());
    if(swinging)tickSwing(client);if(animationTicks>0)animationTicks--;if(zipCooldown>0)zipCooldown--;
   });
