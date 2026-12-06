@@ -39,8 +39,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FnafItemsMod implements ModInitializer {
-    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final String MOD_ID = "fnaf_items";
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ResourceLocation ALAVANCA_ID = id("alavanca");
     public static final ResourceLocation PORTA_ID = id("porta");
     public static final ResourceLocation LANTERNA_ID = id("lanterna");
