@@ -1,0 +1,80 @@
+name: Extract and build Fabric 1.20.1
+
+on:
+  push:
+    branches:
+      - fabric-1.20.1-upgrade
+    paths:
+      - "Aracna-WebMod-1.20.1-Fabric.zip"
+      - ".github/workflows/extract-fabric.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: fabric-1.20.1-upgrade
+          persist-credentials: true
+
+      - name: Extract Fabric project into a maintained source folder
+        shell: bash
+        run: |
+          rm -rf .fabric-unpack fabric-1.20.1
+          mkdir -p .fabric-unpack fabric-1.20.1
+          unzip -q "Aracna-WebMod-1.20.1-Fabric.zip" -d .fabric-unpack
+          ROOT="$(find .fabric-unpack -mindepth 1 -maxdepth 1 -type d -print -quit)"
+          if [ -z "$ROOT" ] || [ ! -f "$ROOT/build.gradle" ]; then
+            echo "Fabric project archive is missing build.gradle."
+            exit 1
+          fi
+          cp -R "$ROOT/." fabric-1.20.1/
+          rm -rf .fabric-unpack
+          echo "=== Fabric project files ==="
+          find fabric-1.20.1 -type f | sort
+
+      - name: Commit extracted source tree to this branch
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add fabric-1.20.1
+          if ! git diff --cached --quiet; then
+            git commit -m "Extract Fabric 1.20.1 project into source tree"
+            git push origin fabric-1.20.1-upgrade
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Compile Fabric project
+        working-directory: fabric-1.20.1
+        shell: bash
+        run: |
+          gradle --version
+          gradle clean build --no-daemon
+          echo "=== Generated JARs ==="
+          find build/libs -maxdepth 1 -type f -name "*.jar" -print
+          JAR="$(find build/libs -maxdepth 1 -type f -name "*.jar" ! -name "*sources.jar" -print -quit)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -q "fabric.mod.json"
+          echo "Validated mod JAR: $JAR"
+
+      - name: Upload Fabric JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aracna-WebMod-1.20.1-Fabric
+          path: fabric-1.20.1/build/libs/*.jar
+          if-no-files-found: error
