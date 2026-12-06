@@ -1,0 +1,11 @@
+item.aracna_webmod.web_shooter.name=Lançador de Teia
+item.aracna_webmod.web_glove.name=Luva de Teia
+item.aracna_webmod.web_fluid.name=Fluido de Teia
+itemGroup.aracna_webmod=Aracna Web Mod
+key.categories.aracna_webmod=Aracna Web Mod
+key.aracna_webmod.toggle=Ativar/desativar lançador
+key.aracna_webmod.next_mode=Trocar disparo
+key.aracna_webmod.fire=Disparar teia
+key.aracna_webmod.swing=Web Swing
+key.aracna_webmod.zip=Web Zip
+key.aracna_webmod.cinematic=Modo cinematográfico
