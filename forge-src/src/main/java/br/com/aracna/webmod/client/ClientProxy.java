@@ -33,8 +33,6 @@ public class ClientProxy extends CommonProxy {
         zip = key("key.aracna_webmod.zip", Keyboard.KEY_X);
         cinematic = key("key.aracna_webmod.cinematic", Keyboard.KEY_F8);
         MinecraftForge.EVENT_BUS.register(this);
-        RenderingRegistry.registerEntityRenderingHandler(WebGameplay.EntityWebProjectile.class,
-            manager -> new RenderSnowball<>(manager, AracnaWebMod.WEB_FLUID, Minecraft.getMinecraft().getRenderItem()));
     }
     private KeyBinding key(String name, int code) {
         KeyBinding b = new KeyBinding(name, code, "key.categories.aracna_webmod");
@@ -50,7 +48,10 @@ public class ClientProxy extends CommonProxy {
         ModelLoader.setCustomModelResourceLocation(item, 0,
             new net.minecraft.client.renderer.block.model.ModelResourceLocation(AracnaWebMod.MODID + ":" + name, "inventory"));
     }
-    @Override public void init() {}
+    @Override public void init() {
+        RenderingRegistry.registerEntityRenderingHandler(WebGameplay.EntityWebProjectile.class,
+            manager -> new RenderSnowball<>(manager, AracnaWebMod.WEB_FLUID, Minecraft.getMinecraft().getRenderItem()));
+    }
     @SubscribeEvent public void input(InputEvent.KeyInputEvent event) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.player == null) return;
