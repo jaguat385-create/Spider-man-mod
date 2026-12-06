@@ -121,6 +121,8 @@ public class ClientProxy extends CommonProxy {
             net.minecraft.item.ItemStack stack = mc.player.inventory.getStackInSlot(i);
             if (!stack.isEmpty() && stack.getItem() == AracnaWebMod.WEB_FLUID) fluid += stack.getCount();
         }
-        mc.fontRenderer.drawStringWithShadow("Fluido: " + fluid, x, y + 44, 0xFFFFFF);
+        net.minecraft.item.ItemStack launcher = mc.player.getHeldItemMainhand().getItem() == AracnaWebMod.WEB_SHOOTER ? mc.player.getHeldItemMainhand() : mc.player.getHeldItemOffhand();
+        int ammo = launcher.getItem() == AracnaWebMod.WEB_SHOOTER && launcher.getTagCompound() != null ? launcher.getTagCompound().getInteger("aracna_ammo") : 0;
+        mc.fontRenderer.drawStringWithShadow("Cartucho: " + ammo + "/20  |  Fluido: " + fluid, x, y + 44, 0xFFFFFF);
     }
 }
