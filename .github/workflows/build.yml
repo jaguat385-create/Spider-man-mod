@@ -1,12 +1,10 @@
-name: Extrair, detectar e compilar Aracna Web Mod
+name: Build Aracna Web Mod 1.12.2
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - "*.zip"
-      - "**/*.zip"
-      - "build.gradle"
+      - "Aracna-WebMod-1.12.2-Forge.zip"
       - ".github/workflows/build.yml"
 
 permissions:
@@ -15,106 +13,119 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Baixar repositório
         uses: actions/checkout@v4
 
-      - name: Extrair ZIP
+      - name: Extrair somente o projeto Forge 1.12.2
+        id: project
+        shell: bash
         run: |
           mkdir -p extracted
-          find . -maxdepth 3 -type f -name "*.zip" \
-            -not -path "./extracted/*" \
-            -exec unzip -o {} -d extracted \;
-
-      - name: Corrigir dependência antiga do Forge 1.12.2
-        run: |
-          while IFS= read -r file; do
-            if grep -qiE "ForgeGradle|net.minecraftforge.gradle" "$file"; then
-              sed -i "s/1.12.2-14.23.5.2860/1.12.2-14.23.5.2847/g" "$file"
-              echo "Versão Forge ajustada em: $file"
-            fi
-          done < <(find extracted -name "build.gradle")
-
-      - name: Corrigir nome do método nas mappings stable_39
-        if: always()
-        run: |
-          while IFS= read -r file; do
-            if grep -q "setUnlocalizedName" "$file"; then
-              sed -i "s/setUnlocalizedName/setTranslationKey/g" "$file"
-              echo "Método corrigido em: $file"
-            fi
-          done < <(find extracted -path "*/src/main/java/*" -name "*.java")
-
-      - name: Detectar versão
-        id: detect
-        run: |
-          FABRIC=""
-          FORGE=""
-
-          while IFS= read -r file; do
-            DIR=$(dirname "$file")
-
-            if grep -qiE "fabric-loom|fabricloom" "$file"; then
-              FABRIC="$DIR"
-            fi
-
-            if grep -qiE "ForgeGradle|net.minecraftforge.gradle" "$file"; then
-              FORGE="$DIR"
-            fi
-          done < <(find extracted -name "build.gradle")
-
-          echo "fabric=$FABRIC" >> "$GITHUB_OUTPUT"
-          echo "forge=$FORGE" >> "$GITHUB_OUTPUT"
-
-          if [ -z "$FABRIC" ] && [ -z "$FORGE" ]; then
-            echo "Nenhum projeto Fabric ou Forge encontrado!"
+          unzip -o "Aracna-WebMod-1.12.2-Forge.zip" -d extracted
+          PROJECT="$(find extracted -name build.gradle -print -quit | xargs dirname)"
+          if [ -z "$PROJECT" ] || [ ! -f "$PROJECT/build.gradle" ]; then
+            echo "Projeto Forge 1.12.2 não encontrado no ZIP."
             exit 1
           fi
+          echo "dir=$PROJECT" >> "$GITHUB_OUTPUT"
+          echo "Projeto encontrado: $PROJECT"
 
-      - name: Configurar Java 17
-        if: steps.detect.outputs.fabric != ''
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
+      - name: Corrigir compatibilidade com ForgeGradle 2.3
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          find . -name build.gradle -print
+          sed -i 's/1.12.2-14.23.5.2860/1.12.2-14.23.5.2847/g' build.gradle
 
-      - name: Configurar Gradle Fabric
-        if: steps.detect.outputs.fabric != ''
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.6"
+      - name: Corrigir registro dos modelos e remover evento vazio
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
 
-      - name: Compilar Fabric 1.20.1
-        if: steps.detect.outputs.fabric != ''
-        working-directory: ${{ steps.detect.outputs.fabric }}
-        run: gradle build
-        continue-on-error: true
+          files = list(Path("src/main/java").rglob("ClientProxy.java"))
+          if len(files) != 1:
+              raise SystemExit(f"Esperava 1 ClientProxy.java, encontrei {len(files)}")
+
+          path = files[0]
+          source = path.read_text(encoding="utf-8")
+
+          if "import net.minecraftforge.client.event.ModelRegistryEvent;" not in source:
+              source = source.replace(
+                  "import net.minecraftforge.client.event.RenderGameOverlayEvent;\n",
+                  "import net.minecraftforge.client.event.RenderGameOverlayEvent;\n"
+                  "import net.minecraftforge.client.event.ModelRegistryEvent;\n",
+                  1
+              )
+
+          early_registration = (
+              '        registerItemModel(AracnaWebMod.WEB_SHOOTER, "web_shooter");\n'
+              '        registerItemModel(AracnaWebMod.WEB_GLOVE, "web_glove");\n\n'
+          )
+          if early_registration not in source:
+              raise SystemExit("Não encontrei o registro antecipado dos modelos; parei para evitar patch incorreto.")
+          source = source.replace(early_registration, "", 1)
+
+          model_handler = (
+              "    @SubscribeEvent\n"
+              "    public void onModelRegistry(ModelRegistryEvent event) {\n"
+              '        registerItemModel(AracnaWebMod.WEB_SHOOTER, "web_shooter");\n'
+              '        registerItemModel(AracnaWebMod.WEB_GLOVE, "web_glove");\n'
+              "    }\n\n"
+          )
+          anchor = "    private void registerItemModel(Item item, String name) {\n"
+          if anchor not in source:
+              raise SystemExit("Não encontrei o método registerItemModel.")
+          source = source.replace(anchor, model_handler + anchor, 1)
+
+          tick_import = "import net.minecraftforge.fml.common.gameevent.TickEvent;\n"
+          source = source.replace(tick_import, "", 1)
+
+          empty_tick = (
+              "    @SubscribeEvent\n"
+              "    public void onClientTick(TickEvent.ClientTickEvent event) {\n"
+              "        // Reservado para atualizar temporizadores e estados das habilidades.\n"
+              "    }\n\n"
+          )
+          if empty_tick not in source:
+              raise SystemExit("Não encontrei o evento vazio esperado.")
+          source = source.replace(empty_tick, "", 1)
+
+          path.write_text(source, encoding="utf-8")
+          print("Modelos movidos para ModelRegistryEvent; evento de tick vazio removido.")
+          PY
 
       - name: Configurar Java 8
-        if: steps.detect.outputs.forge != ''
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "8"
 
-      - name: Configurar Gradle Forge
-        if: steps.detect.outputs.forge != ''
+      - name: Configurar Gradle 4.10.3
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "4.10.3"
 
-      - name: Compilar Forge 1.12.2
-        if: steps.detect.outputs.forge != ''
-        working-directory: ${{ steps.detect.outputs.forge }}
-        run: gradle build
-        continue-on-error: true
+      - name: Compilar e validar o JAR
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          gradle --version
+          gradle clean build --no-daemon
+          JAR="$(find build/libs -maxdepth 1 -type f -name '*.jar' ! -name '*sources.jar' -print -quit)"
+          if [ -z "$JAR" ]; then
+            echo "A compilação terminou sem gerar o JAR principal."
+            exit 1
+          fi
+          echo "JAR gerado: $JAR"
+          jar tf "$JAR" | grep -q 'mcmod.info'
+          jar tf "$JAR" | grep -q 'br/com/aracna/webmod/AracnaWebMod.class'
 
-      - name: Enviar somente os JARs que foram gerados
-        if: always()
+      - name: Enviar JAR 1.12.2
         uses: actions/upload-artifact@v4
         with:
-          name: Aracna-WebMod-JARs
-          path: |
-            extracted/**/build/libs/*.jar
-          if-no-files-found: ignore
+          name: Aracna-WebMod-1.12.2-Forge
+          path: ${{ steps.project.outputs.dir }}/build/libs/*.jar
+          if-no-files-found: error
