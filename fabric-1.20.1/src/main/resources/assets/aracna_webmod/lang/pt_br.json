@@ -1,9 +1,11 @@
 {
   "item.aracna_webmod.web_shooter": "Lançador de Teia",
   "item.aracna_webmod.web_glove": "Luva de Teia",
+  "item.aracna_webmod.web_fluid": "Fluido de Teia",
   "key.aracna_webmod.toggle": "Ativar/desativar lançador",
-  "key.aracna_webmod.next_mode": "Próximo modo de teia",
-  "key.aracna_webmod.fire": "Disparar teia",
+  "key.aracna_webmod.next_mode": "Alternar habilidade",
+  "key.aracna_webmod.fire": "Usar habilidade",
   "key.aracna_webmod.cinematic": "Modo cinematográfico",
+  "key.aracna_webmod.panel": "Abrir interface Aracna",
   "category.aracna_webmod.controls": "Aracna Web Mod"
 }
