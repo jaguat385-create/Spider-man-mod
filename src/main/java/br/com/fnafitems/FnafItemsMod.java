@@ -146,11 +146,11 @@ public class FnafItemsMod implements ModInitializer {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
-        // Collision/selection only covers the moving door leaf, never the decorative outer frame.
-        // Coordinates are fitted to the same 2x3-block render transform used by the mesh renderer.
+        // Door leaf hitbox: 3 blocks wide and 2 blocks tall; decorative frame is excluded.
+        // The shape extends across neighboring block space to match the supplied model's dimensions.
         private static final VoxelShape DOOR_LEAF_SHAPE = Shapes.box(
-                0.245D, 0.0D, 0.331D,
-                1.5D, 1.637D, 0.587D);
+                -1.0D, 0.0D, 0.40D,
+                 2.0D, 2.0D, 0.60D);
         @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
         }
