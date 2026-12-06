@@ -31,11 +31,11 @@ public final class FnafClientEffects implements ClientModInitializer {
         var player = mc.player;
         var eye = player.getEyePosition();
         var direction = player.getLookAngle();
-        for (double distance = 0.8; distance <= 22.0; distance += 0.65) {
+        for (double distance = 0.8; distance <= 15.0; distance += 0.65) {
             float intensity;
             if (distance < 5.0) intensity = 0.22F;
             else if (distance <= 15.0) intensity = 0.95F;
-            else intensity = (float)Math.max(0.0, 0.95 * (22.0 - distance) / 7.0);
+            else intensity = (float)Math.max(0.0, 0.95 * (15.0 - distance) / 10.0);
             if (intensity <= 0.02F) continue;
             double spread = 0.025 + distance * 0.012;
             double x = eye.x + direction.x * distance + (player.getRandom().nextDouble() - 0.5) * spread;
