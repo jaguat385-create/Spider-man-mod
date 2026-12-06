@@ -5,7 +5,8 @@ on:
   push:
     paths:
       - "Aracna-WebMod-1.12.2-Forge.zip"
-      - ".github/workflows/build.yml"\n      - "forge-src/**"
+      - ".github/workflows/build.yml"
+      - "forge-src/**"
 
 permissions:
   contents: read
@@ -29,18 +30,18 @@ jobs:
             exit 1
           fi
           echo "dir=$PROJECT" >> "$GITHUB_OUTPUT"
-          echo "Projeto encontrado: $PROJECT"\n
+          echo "Projeto encontrado: $PROJECT"
+
       - name: Aplicar implementação atualizada do mod
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
         run: |
+          mkdir -p src/main/java src/main/resources
           cp -R "$GITHUB_WORKSPACE/forge-src/src/main/java/." src/main/java/
           cp -R "$GITHUB_WORKSPACE/forge-src/src/main/resources/." src/main/resources/
           echo "Código atualizado aplicado ao projeto Forge 1.12.2."
 
-
-
-      - name: Auditar estrutura do projeto antes dos ajustes
+      - name: Auditar estrutura do projeto
         working-directory: extracted
         shell: bash
         run: |
@@ -48,17 +49,11 @@ jobs:
           find . -path '*/src/main/java/*' -type f -name '*.java' -print | sort
           echo "=== RECURSOS ==="
           find . -path '*/src/main/resources/*' -type f -print | sort
-          echo "=== CLASSES JAVA ==="
-          while IFS= read -r file; do
-            echo "--- $file"
-            sed -n '1,240p' "$file"
-          done < <(find . -path '*/src/main/java/*' -type f -name '*.java' | sort)
 
       - name: Corrigir compatibilidade com ForgeGradle 2.3
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
         run: |
-          find . -name build.gradle -print
           sed -i 's/1.12.2-14.23.5.2860/1.12.2-14.23.5.2847/g' build.gradle
 
       - name: Configurar Java 8
