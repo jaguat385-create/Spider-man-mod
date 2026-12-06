@@ -1,0 +1,97 @@
+
+name: Extrair, detectar e compilar Aracna Web Mod
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "*.zip"
+      - "**/*.zip"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Extrair ZIP
+        run: |
+          mkdir -p extracted
+          find . -maxdepth 3 -type f -name "*.zip" \
+            -not -path "./extracted/*" \
+            -exec unzip -o {} -d extracted \;
+
+      - name: Detectar versão
+        id: detect
+        run: |
+          FABRIC=""
+          FORGE=""
+
+          while IFS= read -r file; do
+            DIR=$(dirname "$file")
+
+            if grep -qiE "fabric-loom|fabricloom" "$file"; then
+              FABRIC="$DIR"
+            fi
+
+            if grep -qiE "ForgeGradle|net.minecraftforge.gradle" "$file"; then
+              FORGE="$DIR"
+            fi
+          done < <(find extracted -name "build.gradle")
+
+          echo "fabric=$FABRIC" >> "$GITHUB_OUTPUT"
+          echo "forge=$FORGE" >> "$GITHUB_OUTPUT"
+
+          if [ -z "$FABRIC" ] && [ -z "$FORGE" ]; then
+            echo "Nenhum projeto Fabric ou Forge encontrado!"
+            exit 1
+          fi
+
+      - name: Configurar Java 17
+        if: steps.detect.outputs.fabric != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Gradle Fabric
+        if: steps.detect.outputs.fabric != ''
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.6"
+
+      - name: Compilar Fabric 1.20.1
+        if: steps.detect.outputs.fabric != ''
+        working-directory: ${{ steps.detect.outputs.fabric }}
+        run: gradle build
+
+      - name: Configurar Java 8
+        if: steps.detect.outputs.forge != ''
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+
+      - name: Configurar Gradle Forge
+        if: steps.detect.outputs.forge != ''
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "4.10.3"
+
+      - name: Compilar Forge 1.12.2
+        if: steps.detect.outputs.forge != ''
+        working-directory: ${{ steps.detect.outputs.forge }}
+        run: gradle build
+
+      - name: Enviar JARs
+        uses: actions/upload-artifact@v4
+        with:
+          name: Aracna-WebMod-JARs
+          path: |
+            extracted/**/build/libs/*.jar
+          if-no-files-found: error
