@@ -54,7 +54,8 @@ public final class WebGameplay {
     public static void send(int action, int mode) { NETWORK.sendToServer(new ActionPacket(action, mode)); }
 
     @SubscribeEvent public static void registerBlocks(RegistryEvent.Register<Block> event) {
-        TEMP_WEB = new BlockTemporaryWeb().setRegistryName(AracnaWebMod.MODID, "temporary_web");
+        TEMP_WEB = new BlockTemporaryWeb();
+        TEMP_WEB.setRegistryName(AracnaWebMod.MODID, "temporary_web");
         event.getRegistry().register(TEMP_WEB);
     }
 
@@ -134,7 +135,7 @@ public final class WebGameplay {
             RayTraceResult hit = player.rayTrace(40.0D, 1.0F);
             if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK) return;
             Vec3d delta = hit.hitVec.subtract(player.getPositionVector());
-            double len = Math.max(0.001D, delta.lengthVector());
+            double len = Math.max(0.001D, delta.length());
             player.motionX = delta.x / len * 1.75D;
             player.motionY = delta.y / len * 1.75D + 0.12D;
             player.motionZ = delta.z / len * 1.75D;
@@ -174,11 +175,12 @@ public final class WebGameplay {
         if (event.phase != TickEvent.Phase.END || event.player.world.isRemote || !(event.player instanceof EntityPlayerMP)) return;
         EntityPlayerMP player = (EntityPlayerMP)event.player;
         NBTTagCompound data = player.getEntityData();
+        long now = player.world.getTotalWorldTime();
         if (data.getBoolean("aracna_swing")) {
             Vec3d anchor = new Vec3d(data.getDouble("aracna_anchor_x"), data.getDouble("aracna_anchor_y"), data.getDouble("aracna_anchor_z"));
             Vec3d offset = player.getPositionVector().subtract(anchor);
             double length = Math.max(2.0D, data.getDouble("aracna_rope_len"));
-            double current = Math.max(0.001D, offset.lengthVector());
+            double current = Math.max(0.001D, offset.length());
             double correction = (current - length) / current;
             player.motionX -= offset.x * correction * 0.18D;
             player.motionY -= offset.y * correction * 0.18D;
