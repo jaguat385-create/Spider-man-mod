@@ -2,7 +2,7 @@ package br.com.fnafitems;
 
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -58,12 +58,12 @@ public class FnafItemsMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ALAVANCA = Registry.register(Registries.BLOCK, ALAVANCA_ID,
+        ALAVANCA = Registry.register(BuiltInRegistries.BLOCK, ALAVANCA_ID,
                 new SwitchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
         PORTA = Registry.register(Registries.BLOCK, PORTA_ID,
                 new DoorControlBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F).sound(SoundType.WOOD).noOcclusion()));
 
-        ALAVANCA_ITEM = Registry.register(Registries.ITEM, ALAVANCA_ID, new BlockItem(ALAVANCA, new Item.Properties()));
+        ALAVANCA_ITEM = Registry.register(BuiltInRegistries.ITEM, ALAVANCA_ID, new BlockItem(ALAVANCA, new Item.Properties()));
         PORTA_ITEM = Registry.register(Registries.ITEM, PORTA_ID, new BlockItem(PORTA, new Item.Properties()));
         LANTERNA = Registry.register(Registries.ITEM, LANTERNA_ID, new FlashlightItem(new Item.Properties().stacksTo(1)));
         GRAVETO_VERMELHO = Registry.register(Registries.ITEM, GRAVETO_ID, new LinkStickItem(new Item.Properties().stacksTo(1)));
@@ -72,7 +72,7 @@ public class FnafItemsMod implements ModInitializer {
         SOM_PORTA = registerSound("porta");
         SOM_LANTERNA = registerSound("lanterna");
 
-        CreativeModeTab tab = CreativeModeTab.builder()
+        CreativeModeTab tab = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 7)
                 .title(Component.translatable("itemGroup.fnaf_items"))
                 .icon(() -> { ItemStack icon = new ItemStack(LANTERNA); icon.getOrCreateTag().putBoolean("fnaf_on", true); return icon; })
                 .displayItems((parameters, output) -> {
@@ -81,12 +81,12 @@ public class FnafItemsMod implements ModInitializer {
                     output.accept(PORTA_ITEM);
                     output.accept(GRAVETO_VERMELHO);
                 }).build();
-        Registry.register(Registries.CREATIVE_MODE_TAB, id("fnaf"), tab);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, id("fnaf"), tab);
     }
 
     private static SoundEvent registerSound(String name) {
         ResourceLocation soundId = id(name);
-        return Registry.register(Registries.SOUND_EVENT, soundId, SoundEvent.createVariableRangeEvent(soundId));
+        return Registry.register(BuiltInRegistries.SOUND_EVENT, soundId, SoundEvent.createVariableRangeEvent(soundId));
     }
 
     static boolean locked(Level level, BlockPos pos, int soundTicks) {
