@@ -24,7 +24,8 @@ public class AracnaWebMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        WebNetworking.register();\n        SpiderPowers.register();
+        WebNetworking.register();
+        SpiderPowers.register();
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.TOOLS).register(entries -> {
             entries.add(WEB_SHOOTER);
             entries.add(WEB_GLOVE);
