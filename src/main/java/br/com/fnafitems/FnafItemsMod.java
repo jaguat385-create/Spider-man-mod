@@ -33,6 +33,10 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.core.Registry;
 
 import java.util.HashMap;
@@ -142,6 +146,17 @@ public class FnafItemsMod implements ModInitializer {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
+        // Collision/selection only covers the moving door leaf, never the decorative outer frame.
+        // Coordinates are fitted to the same 2x3-block render transform used by the mesh renderer.
+        private static final VoxelShape DOOR_LEAF_SHAPE = Shapes.box(
+                0.245D, 0.0D, 0.331D,
+                1.5D, 1.637D, 0.587D);
+        @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
+        }
+        @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+            return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
+        }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             // A porta é controlada exclusivamente pela alavanca conectada.
