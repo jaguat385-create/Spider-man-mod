@@ -30,12 +30,23 @@ for source_name, output_name in MODELS.items():
     if not source_path.exists():
         raise FileNotFoundError(source_path)
     project = json.loads(source_path.read_text(encoding="utf-8"))
+    bone_for_element = {}
+    def map_bones(nodes, current_bone=None):
+        for node in nodes or []:
+            if isinstance(node, str):
+                bone_for_element[node] = current_bone
+            else:
+                next_bone = node.get("name", current_bone)
+                map_bones(node.get("children", []), next_bone)
+    map_bones(project.get("outliner", []))
     meshes = []
     for element in project.get("elements", []):
         if element.get("type") != "mesh" or element.get("export") is False or element.get("visibility") is False:
             continue
         meshes.append({
             "name": element.get("name", "mesh"),
+            "uuid": element.get("uuid", ""),
+            "bone": bone_for_element.get(element.get("uuid", "")),
             "origin": element.get("origin", [0, 0, 0]),
             "vertices": element.get("vertices", {}),
             "faces": [
