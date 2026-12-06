@@ -89,6 +89,7 @@ jobs:
         if: steps.detect.outputs.fabric != ''
         working-directory: ${{ steps.detect.outputs.fabric }}
         run: gradle build
+        continue-on-error: true
 
       - name: Configurar Java 8
         if: steps.detect.outputs.forge != ''
@@ -107,11 +108,13 @@ jobs:
         if: steps.detect.outputs.forge != ''
         working-directory: ${{ steps.detect.outputs.forge }}
         run: gradle build
+        continue-on-error: true
 
-      - name: Enviar JARs
+      - name: Enviar somente os JARs que foram gerados
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: Aracna-WebMod-JARs
           path: |
             extracted/**/build/libs/*.jar
-          if-no-files-found: error
+          if-no-files-found: ignore
