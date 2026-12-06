@@ -42,8 +42,19 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         if (data == null) return;
 
         poseStack.pushPose();
-        poseStack.translate(0.5D, 0.0D, 0.5D);
-        poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, -1.0F / 16.0F);
+        if (model.equals("porta")) {
+            // Fit the complete door frame to 2 blocks wide by 3 blocks tall.
+            // The source mesh bounds are X[-43,8], Y[-36,52], Z[-10,10].
+            float sx = 2.0F / 51.0F;
+            float sy = 3.0F / 88.0F;
+            float sz = sx;
+            poseStack.translate(0.5F - (-17.5F * sx), 36.0F * sy, 0.5F);
+            poseStack.scale(sx, sy, -sz);
+        } else {
+            // The lever model is authored around its own center and keeps native Blockbench scale.
+            poseStack.translate(0.5D, 0.0D, 0.5D);
+            poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, -1.0F / 16.0F);
+        }
         Matrix4f matrix = poseStack.last().pose();
         Matrix3f normalMatrix = poseStack.last().normal();
         double now = Minecraft.getInstance().level == null ? 0.0D
