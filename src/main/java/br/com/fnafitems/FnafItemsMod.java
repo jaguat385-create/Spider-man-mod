@@ -58,12 +58,12 @@ public class FnafItemsMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        ALAVANCA = Registry.register(BuiltInBuiltInRegistries.BLOCK, ALAVANCA_ID,
+        ALAVANCA = Registry.register(BuiltInRegistries.BLOCK, ALAVANCA_ID,
                 new SwitchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
         PORTA = Registry.register(BuiltInRegistries.BLOCK, PORTA_ID,
                 new DoorControlBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F).sound(SoundType.WOOD).noOcclusion()));
 
-        ALAVANCA_ITEM = Registry.register(BuiltInBuiltInRegistries.ITEM, ALAVANCA_ID, new BlockItem(ALAVANCA, new Item.Properties()));
+        ALAVANCA_ITEM = Registry.register(BuiltInRegistries.ITEM, ALAVANCA_ID, new BlockItem(ALAVANCA, new Item.Properties()));
         PORTA_ITEM = Registry.register(BuiltInRegistries.ITEM, PORTA_ID, new BlockItem(PORTA, new Item.Properties()));
         LANTERNA = Registry.register(BuiltInRegistries.ITEM, LANTERNA_ID, new FlashlightItem(new Item.Properties().stacksTo(1)));
         GRAVETO_VERMELHO = Registry.register(BuiltInRegistries.ITEM, GRAVETO_ID, new LinkStickItem(new Item.Properties().stacksTo(1)));
