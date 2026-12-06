@@ -25,50 +25,118 @@ def decode_texture(source, target):
     data = base64.b64decode(payload)
     target.write_bytes(data)
 
-for source_name, output_name in MODELS.items():
+GEO_MODELS = {
+    "Alavanca": ("alavanca", "Alavanca.geo.json"),
+    "Porta": ("porta", "Porta.geo.json"),
+    "Lanterna": ("lanterna", "Lanterna.geo.json"),
+}
+
+for source_name, (output_name, geo_filename) in GEO_MODELS.items():
+    # Textures remain sourced from the original Blockbench projects. Geometry,
+    # pivots, bone names, positions and UVs come from the user-approved geo.json.
     source_path = ROOT / f"{source_name}.bbmodel"
+    geo_path = ROOT / "geo_models" / geo_filename
     if not source_path.exists():
         raise FileNotFoundError(source_path)
+    if not geo_path.exists():
+        raise FileNotFoundError(geo_path)
+
     project = json.loads(source_path.read_text(encoding="utf-8"))
-    bone_for_element = {}
-    def map_bones(nodes, current_bone=None):
-        for node in nodes or []:
-            if isinstance(node, str):
-                bone_for_element[node] = current_bone
-            else:
-                next_bone = node.get("name", current_bone)
-                map_bones(node.get("children", []), next_bone)
-    map_bones(project.get("outliner", []))
-    meshes = []
-    for element in project.get("elements", []):
-        if element.get("type") != "mesh" or element.get("export") is False or element.get("visibility") is False:
-            continue
-        meshes.append({
-            "name": element.get("name", "mesh"),
-            "uuid": element.get("uuid", ""),
-            "bone": bone_for_element.get(element.get("uuid", "")),
-            "origin": element.get("origin", [0, 0, 0]),
-            "vertices": element.get("vertices", {}),
-            "faces": [
-                {"vertices": face.get("vertices", []), "uv": face.get("uv", {}), "texture": face.get("texture", 0)}
-                for face in element.get("faces", {}).values()
-            ],
-        })
-    if not meshes:
-        raise ValueError(f"No exported mesh elements in {source_path}")
+    bedrock = json.loads(geo_path.read_text(encoding="utf-8"))
+    geometries = bedrock.get("minecraft:geometry", [])
+    if not geometries:
+        raise ValueError(f"No minecraft:geometry found in {geo_path}")
+    geometry = geometries[0]
+    description = geometry.get("description", {})
+
     texture_meta = []
     for index, texture in enumerate(project.get("textures", [])):
         target = TEX / (f"{output_name}_{index}.png" if output_name == "lanterna" else f"{output_name}.png")
         decode_texture(texture.get("source", ""), target)
-        texture_meta.append({"file": target.name, "width": texture.get("width", 16), "height": texture.get("height", 16)})
+        texture_meta.append({
+            "file": target.name,
+            "width": texture.get("width", 16),
+            "height": texture.get("height", 16),
+        })
+    if not texture_meta:
+        raise ValueError(f"No embedded textures found in {source_path}")
+
+    meshes = []
+    preserved_bones = []
+    for bone in geometry.get("bones", []):
+        preserved_bones.append({
+            key: bone[key] for key in ("name", "parent", "pivot", "rotation", "mirror", "neverRender")
+            if key in bone
+        })
+        poly_mesh = bone.get("poly_mesh")
+        if not poly_mesh:
+            continue
+
+        positions = poly_mesh.get("positions", [])
+        uvs = poly_mesh.get("uvs", [])
+        normals = poly_mesh.get("normals", [])
+        normalized_uvs = bool(poly_mesh.get("normalized_uvs", False))
+        output_width = float(texture_meta[0]["width"])
+        output_height = float(texture_meta[0]["height"])
+        geo_width = float(description.get("texture_width", output_width))
+        geo_height = float(description.get("texture_height", output_height))
+
+        vertices = {}
+        faces = []
+        for poly_index, poly in enumerate(poly_mesh.get("polys", [])):
+            face_vertices = []
+            face_uv = {}
+            for corner in poly:
+                if len(corner) < 3:
+                    raise ValueError(f"Malformed polygon corner in {geo_path}, bone {bone.get('name')}")
+                position_index, normal_index, uv_index = map(int, corner[:3])
+                if not 0 <= position_index < len(positions):
+                    raise ValueError(f"Invalid position index in {geo_path}, bone {bone.get('name')}")
+                if not 0 <= uv_index < len(uvs):
+                    raise ValueError(f"Invalid UV index in {geo_path}, bone {bone.get('name')}")
+                if normals and not 0 <= normal_index < len(normals):
+                    raise ValueError(f"Invalid normal index in {geo_path}, bone {bone.get('name')}")
+
+                # Duplicate a position when a seam uses a different UV index.
+                vertex_id = f"v{position_index}_uv{uv_index}"
+                vertices[vertex_id] = positions[position_index]
+                uv = uvs[uv_index]
+                if normalized_uvs:
+                    pixel_u, pixel_v = float(uv[0]) * output_width, float(uv[1]) * output_height
+                else:
+                    pixel_u = float(uv[0]) * output_width / geo_width
+                    pixel_v = float(uv[1]) * output_height / geo_height
+                face_vertices.append(vertex_id)
+                face_uv[vertex_id] = [pixel_u, pixel_v]
+
+            if len(face_vertices) >= 3:
+                faces.append({"vertices": face_vertices, "uv": face_uv, "texture": 0})
+
+        if not faces:
+            continue
+        meshes.append({
+            "name": bone.get("name", "mesh"),
+            "uuid": f"geo_{bone.get('name', 'mesh')}",
+            "bone": bone.get("name"),
+            "origin": bone.get("pivot", [0, 0, 0]),
+            "vertices": vertices,
+            "faces": faces,
+        })
+
+    if not meshes:
+        raise ValueError(f"No polygon meshes found in {geo_path}")
+
     output = {
         "format": "fnaf_custom_mesh_v1",
         "model": output_name,
         "texture": texture_meta,
+        "bones": preserved_bones,
         "outliner": project.get("outliner", []),
         "meshes": meshes,
     }
-    (MESH / f"{output_name}.json").write_text(json.dumps(output, separators=(",", ":")), encoding="utf-8")
+    (MESH / f"{output_name}.json").write_text(
+        json.dumps(output, separators=(",", ":")), encoding="utf-8"
+    )
 
 for name in ("Alavanca", "Porta"):
     animation_path = ROOT / f"{name}.animation.json"
