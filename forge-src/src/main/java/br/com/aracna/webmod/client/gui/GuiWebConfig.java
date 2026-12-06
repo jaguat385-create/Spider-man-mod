@@ -68,8 +68,13 @@ public class GuiWebConfig extends GuiScreen {
     private void renderItem(ItemStack stack, int x, int y) {
         if (stack.isEmpty()) return;
         net.minecraft.client.renderer.RenderHelper.enableGUIStandardItemLighting();
-        this.itemRender.renderItemAndEffectIntoGUI(stack, x, y);
-        this.itemRender.renderItemOverlays(this.fontRenderer, stack, x, y);
+        net.minecraft.client.renderer.GlStateManager.pushMatrix();
+        net.minecraft.client.renderer.GlStateManager.translate(x + 8.0F, y + 8.0F, 0.0F);
+        net.minecraft.client.renderer.GlStateManager.rotate((System.currentTimeMillis() / 35L) % 360L, 0.0F, 1.0F, 0.0F);
+        net.minecraft.client.renderer.GlStateManager.translate(-8.0F, -8.0F, 0.0F);
+        this.itemRender.renderItemAndEffectIntoGUI(stack, 0, 0);
+        this.itemRender.renderItemOverlays(this.fontRenderer, stack, 0, 0);
+        net.minecraft.client.renderer.GlStateManager.popMatrix();
         net.minecraft.client.renderer.RenderHelper.disableStandardItemLighting();
     }
     @Override public boolean doesGuiPauseGame() { return false; }
