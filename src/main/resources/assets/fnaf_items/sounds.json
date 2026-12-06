@@ -1,0 +1,5 @@
+{
+  "alavanca": {"sounds": [{"name": "fnaf_items:alavanca", "stream": true}]},
+  "porta": {"sounds": [{"name": "fnaf_items:porta", "stream": true}]},
+  "lanterna": {"sounds": [{"name": "fnaf_items:lanterna", "stream": true}]}
+}
