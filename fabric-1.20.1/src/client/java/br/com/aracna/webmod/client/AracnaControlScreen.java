@@ -19,7 +19,6 @@ public class AracnaControlScreen extends Screen {
   }
   addDrawableChild(ButtonWidget.builder(Text.literal("FECHAR"),b->close()).dimensions(x+68,y+112,100,20).build());
  }
- private void clearAndInit(){clearChildren();init();}
  public void render(DrawContext c,int mx,int my,float d){
   renderBackground(c);int x=width/2-128,y=height/2-96;c.fill(x,y,x+256,y+184,0xF20B0D14);c.fill(x,y,x+256,y+3,0xFFE53945);
   c.drawCenteredTextWithShadow(textRenderer,"ARACNA  /  WEB SYSTEM",width/2,y+12,0xFFFF5964);
