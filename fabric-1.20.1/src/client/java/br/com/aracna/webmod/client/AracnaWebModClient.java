@@ -63,13 +63,18 @@ public class AracnaWebModClient implements ClientModInitializer {
   Vec3d body=p.getPos().add(0,p.getHeight()*0.65,0),offset=body.subtract(swingAnchor);double d=offset.length();if(d<0.001)return;
   Vec3d radial=offset.normalize(),v=p.getVelocity().add(0,-0.035,0);v=v.subtract(radial.multiply(v.dotProduct(radial)));
   if(d>ropeLength)p.setPosition(p.getPos().subtract(radial.multiply(d-ropeLength)));
-  p.setVelocity(v);p.velocityModified=true;\n  Vec3d hand=p.getEyePos().add(p.getRotationVec(1.0F).multiply(-0.35));\n  for(int i=1;i<=8;i++){double t=i/9.0;Vec3d point=hand.lerp(swingAnchor,t);c.world.addParticle(ParticleTypes.SNOWFLAKE,point.x,point.y,point.z,0,0,0);}\n  if(++fluidTick>=20){fluidTick=0;consumeFluid(p,1);}
+  p.setVelocity(v);p.velocityModified=true;
+  Vec3d hand=p.getEyePos().add(p.getRotationVec(1.0F).multiply(-0.35));
+  for(int i=1;i<=8;i++){double t=i/9.0;Vec3d point=hand.lerp(swingAnchor,t);c.world.addParticle(ParticleTypes.SNOWFLAKE,point.x,point.y,point.z,0,0,0);}
+  if(++fluidTick>=20){fluidTick=0;consumeFluid(p,1);}
  }
  private static void webZip(MinecraftClient c){
   PlayerEntity p=c.player;if(zipCooldown>0){p.sendMessage(Text.literal("§7Web Zip recarregando..."),true);return;}HitResult hit=p.raycast(40,1.0F,false);
   Vec3d target=hit.getType()==HitResult.Type.BLOCK?hit.getPos():p.getEyePos().add(p.getRotationVec(1).multiply(24));
   Vec3d dir=target.subtract(p.getPos().add(0,p.getHeight()*0.5,0)).normalize();
-  Vec3d impulse=p.getVelocity().add(dir.multiply(1.35)).add(0,0.10,0);\n  if(impulse.length()>1.85)impulse=impulse.normalize().multiply(1.85);\n  p.setVelocity(impulse);p.velocityModified=true;p.swingHand(Hand.MAIN_HAND);animationTicks=10;zipCooldown=20;consumeFluid(p,4);
+  Vec3d impulse=p.getVelocity().add(dir.multiply(1.35)).add(0,0.10,0);
+  if(impulse.length()>1.85)impulse=impulse.normalize().multiply(1.85);
+  p.setVelocity(impulse);p.velocityModified=true;p.swingHand(Hand.MAIN_HAND);animationTicks=10;zipCooldown=20;consumeFluid(p,4);
  }
  private static void stopSwing(){swinging=false;swingAnchor=null;fluidTick=0;}
  private static boolean hasItem(PlayerEntity p,net.minecraft.item.Item i){return p.getMainHandStack().isOf(i)||p.getOffHandStack().isOf(i);}
