@@ -1,0 +1,42 @@
+name: Build Aracna WebMod Fabric 1.20.1
+on:
+  workflow_dispatch:
+  push:
+    branches: [fabric-1.20.1-upgrade]
+    paths:
+      - "fabric-1.20.1/**"
+      - ".github/workflows/build-fabric.yml"
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fabric-1.20.1-upgrade
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: "8.7"
+      - name: Build
+        working-directory: fabric-1.20.1
+        run: gradle clean build --no-daemon
+      - name: Verify JAR contents
+        shell: bash
+        run: |
+          JAR="$(find fabric-1.20.1/build/libs -maxdepth 1 -name '*.jar' ! -name '*-sources.jar' -print -quit)"
+          test -n "$JAR"
+          jar tf "$JAR" | grep -q 'fabric.mod.json'
+          jar tf "$JAR" | grep -q 'AracnaWebModClient.class'
+          jar tf "$JAR" | grep -q 'AracnaControlScreen.class'
+          echo "Validated: $JAR"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Aracna-WebMod-1.20.1-Fabric
+          path: fabric-1.20.1/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 90
