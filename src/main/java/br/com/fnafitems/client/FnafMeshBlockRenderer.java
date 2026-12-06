@@ -228,7 +228,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         private AnimationTrack(boolean state, String animation, double startedAt) {
             this.state = state;
             this.animation = animation;
-            this.startedAt = startedAt;
+            this.startedAt = startedAt - (animation.equals("open") ? 1.0D : animation.equals("Closed") ? 0.625D : 0.625D);
         }
     }
 
