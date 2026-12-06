@@ -9,6 +9,16 @@ base { archivesName = project.archives_base_name }
 
 repositories { mavenCentral() }
 
+loom {
+    splitEnvironmentSourceSets()
+    mods {
+        aracna_webmod {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
