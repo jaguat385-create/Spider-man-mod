@@ -36,6 +36,7 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.block.state.IBlockState;
 
+@Mod.EventBusSubscriber(modid = AracnaWebMod.MODID)
 public final class WebGameplay {
     public static final SimpleNetworkWrapper NETWORK = NetworkRegistry.INSTANCE.newSimpleChannel(AracnaWebMod.MODID);
     private static int packetId = 0;
@@ -52,12 +53,9 @@ public final class WebGameplay {
 
     public static void send(int action, int mode) { NETWORK.sendToServer(new ActionPacket(action, mode)); }
 
-    @Mod.EventBusSubscriber(modid = AracnaWebMod.MODID)
-    public static class BlocksRegistry {
-        @SubscribeEvent public static void registerBlocks(RegistryEvent.Register<Block> event) {
-            TEMP_WEB = new BlockTemporaryWeb().setRegistryName(AracnaWebMod.MODID, "temporary_web");
-            event.getRegistry().register(TEMP_WEB);
-        }
+    @SubscribeEvent public static void registerBlocks(RegistryEvent.Register<Block> event) {
+        TEMP_WEB = new BlockTemporaryWeb().setRegistryName(AracnaWebMod.MODID, "temporary_web");
+        event.getRegistry().register(TEMP_WEB);
     }
 
     public static class ActionPacket implements IMessage {
@@ -248,7 +246,7 @@ public final class WebGameplay {
         @Override public void updateTick(World world, BlockPos pos, IBlockState state, java.util.Random random) {
             if (!world.isRemote) world.setBlockToAir(pos);
         }
-        @Override public net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox(IBlockState state, World world, BlockPos pos) {
+        @Override public net.minecraft.util.math.AxisAlignedBB getCollisionBoundingBox(IBlockState state, net.minecraft.world.IBlockAccess world, BlockPos pos) {
             return FULL_BLOCK_AABB;
         }
         @Override public boolean isOpaqueCube(IBlockState state) { return false; }
