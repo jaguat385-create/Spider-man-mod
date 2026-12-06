@@ -1,9 +1,11 @@
 {
   "item.aracna_webmod.web_shooter": "Web Shooter",
   "item.aracna_webmod.web_glove": "Web Glove",
+  "item.aracna_webmod.web_fluid": "Web Fluid",
   "key.aracna_webmod.toggle": "Toggle web shooter",
-  "key.aracna_webmod.next_mode": "Next web mode",
-  "key.aracna_webmod.fire": "Shoot web",
+  "key.aracna_webmod.next_mode": "Switch ability",
+  "key.aracna_webmod.fire": "Use ability",
   "key.aracna_webmod.cinematic": "Cinematic mode",
+  "key.aracna_webmod.panel": "Open Aracna interface",
   "category.aracna_webmod.controls": "Aracna Web Mod"
 }
