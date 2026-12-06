@@ -9,10 +9,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.packs.resources.Resource;
-import net.minecraft.util.GsonHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import br.com.fnafitems.FnafItemsMod;
 import br.com.fnafitems.FnafMeshBlockEntity;
@@ -23,13 +21,12 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.WeakHashMap;
 
-/**
- * Draws the original Blockbench polygon meshes directly. Unlike vanilla block
- * models, this renderer keeps arbitrary mesh vertices and per-vertex UVs.
- */
+/** Renders the original Blockbench polygon meshes and their state animations. */
 public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMeshBlockEntity> {
     private static final Map<String, MeshData> CACHE = new HashMap<>();
+    private static final Map<FnafMeshBlockEntity, AnimationTrack> ANIMATIONS = new WeakHashMap<>();
 
     @Override
     public void render(FnafMeshBlockEntity entity, float partialTick, PoseStack poseStack,
@@ -44,13 +41,16 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, -1.0F / 16.0F);
         Matrix4f matrix = poseStack.last().pose();
         Matrix3f normalMatrix = poseStack.last().normal();
+        double now = Minecraft.getInstance().level == null ? 0.0D
+                : Minecraft.getInstance().level.getGameTime() + partialTick;
 
         for (MeshPart part : data.parts) {
+            float animatedY = animationOffset(entity, model, part.bone, state, now);
             VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(data.texture));
             for (Face face : part.faces) {
                 if (face.indices.length < 3) continue;
                 for (int i = 1; i < face.indices.length - 1; i++) {
-                    emitTriangle(consumer, matrix, normalMatrix, part, face,
+                    emitTriangle(consumer, matrix, normalMatrix, part, face, animatedY,
                             face.indices[0], face.indices[i], face.indices[i + 1],
                             packedLight, packedOverlay);
                 }
@@ -60,7 +60,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
     }
 
     private static void emitTriangle(VertexConsumer out, Matrix4f matrix, Matrix3f normalMatrix,
-                                     MeshPart part, Face face, int ia, int ib, int ic,
+                                     MeshPart part, Face face, float animatedY, int ia, int ib, int ic,
                                      int light, int overlay) {
         float[] a = part.vertices[ia], b = part.vertices[ib], c = part.vertices[ic];
         float abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2];
@@ -70,21 +70,63 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         float nz = abx * acy - aby * acx;
         float length = (float)Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (length > 1.0E-6F) { nx /= length; ny /= length; nz /= length; }
-        vertex(out, matrix, normalMatrix, a, face.uvs[ia], nx, ny, nz, light, overlay);
-        vertex(out, matrix, normalMatrix, b, face.uvs[ib], nx, ny, nz, light, overlay);
-        vertex(out, matrix, normalMatrix, c, face.uvs[ic], nx, ny, nz, light, overlay);
+        vertex(out, matrix, normalMatrix, a, face.uvs[ia], animatedY, nx, ny, nz, light, overlay);
+        vertex(out, matrix, normalMatrix, b, face.uvs[ib], animatedY, nx, ny, nz, light, overlay);
+        vertex(out, matrix, normalMatrix, c, face.uvs[ic], animatedY, nx, ny, nz, light, overlay);
     }
 
     private static void vertex(VertexConsumer out, Matrix4f matrix, Matrix3f normalMatrix,
-                               float[] pos, float[] uv, float nx, float ny, float nz,
+                               float[] pos, float[] uv, float animatedY, float nx, float ny, float nz,
                                int light, int overlay) {
-        out.vertex(matrix, pos[0], pos[1], pos[2])
+        out.vertex(matrix, pos[0], pos[1] + animatedY, pos[2])
                 .color(255, 255, 255, 255)
                 .uv(uv[0], uv[1])
                 .overlayCoords(overlay)
                 .uv2(light)
                 .normal(normalMatrix, nx, ny, nz)
                 .endVertex();
+    }
+
+    private static float animationOffset(FnafMeshBlockEntity entity, String model, String bone,
+                                         BlockState state, double now) {
+        if (bone == null) return 0.0F;
+        boolean targetState;
+        String animation;
+        if (model.equals("alavanca") && bone.equals("Alavanca")) {
+            targetState = state.getValue(FnafItemsMod.POWERED);
+            animation = targetState ? "on" : "off";
+        } else if (model.equals("porta") && bone.equals("Porta")) {
+            targetState = state.getValue(FnafItemsMod.OPEN);
+            animation = targetState ? "open" : "Closed";
+        } else return 0.0F;
+
+        AnimationTrack track = ANIMATIONS.get(entity);
+        if (track == null) {
+            track = new AnimationTrack(targetState, animation, now);
+            ANIMATIONS.put(entity, track);
+        } else if (track.state != targetState) {
+            track.state = targetState;
+            track.animation = animation;
+            track.startedAt = now;
+        }
+        return sampleAnimation(track.animation, (float)(now - track.startedAt));
+    }
+
+    private static float sampleAnimation(String name, float seconds) {
+        float[][] keys;
+        if (name.equals("on")) keys = new float[][]{{0.0F,-7.4F},{0.25F,-0.1F},{0.4167F,-0.4F},{0.625F,0.0F}};
+        else if (name.equals("off")) keys = new float[][]{{0.0F,0.0F},{0.25F,-6.8F},{0.4167F,-7.1F},{0.625F,-7.4F}};
+        else if (name.equals("open")) keys = new float[][]{{0.0F,0.0F},{0.6667F,45.0F},{0.7917F,41.0F},{0.9167F,44.0F},{1.0F,44.0F}};
+        else keys = new float[][]{{0.0F,44.0F},{0.2083F,41.0F},{0.3333F,44.0F},{0.625F,0.0F}};
+        if (seconds <= keys[0][0]) return keys[0][1];
+        for (int i = 1; i < keys.length; i++) {
+            if (seconds <= keys[i][0]) {
+                float span = keys[i][0] - keys[i - 1][0];
+                float t = span <= 0.0F ? 1.0F : (seconds - keys[i - 1][0]) / span;
+                return keys[i - 1][1] + (keys[i][1] - keys[i - 1][1]) * t;
+            }
+        }
+        return keys[keys.length - 1][1];
     }
 
     private static MeshData load(String name) {
@@ -134,7 +176,9 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
                     }
                     faces.add(new Face(indices, uvs));
                 }
-                parts.add(new MeshPart(vertices, faces));
+                String bone = mesh.has("bone") && !mesh.get("bone").isJsonNull()
+                        ? mesh.get("bone").getAsString() : "";
+                parts.add(new MeshPart(vertices, faces, bone));
             }
             MeshData data = new MeshData(texture, parts);
             CACHE.put(name, data);
@@ -146,7 +190,18 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         }
     }
 
+    private static final class AnimationTrack {
+        private boolean state;
+        private String animation;
+        private double startedAt;
+        private AnimationTrack(boolean state, String animation, double startedAt) {
+            this.state = state;
+            this.animation = animation;
+            this.startedAt = startedAt;
+        }
+    }
+
     private record MeshData(ResourceLocation texture, java.util.List<MeshPart> parts) {}
-    private record MeshPart(float[][] vertices, java.util.List<Face> faces) {}
+    private record MeshPart(float[][] vertices, java.util.List<Face> faces, String bone) {}
     private record Face(int[] indices, float[][] uvs) {}
 }
