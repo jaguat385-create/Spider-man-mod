@@ -74,7 +74,7 @@ public class FnafItemsMod implements ModInitializer {
 
         CreativeModeTab tab = CreativeModeTab.builder()
                 .title(Component.translatable("itemGroup.fnaf_items"))
-                .icon(() -> new ItemStack(LANTERNA))
+                .icon(() -> { ItemStack icon = new ItemStack(LANTERNA); icon.getOrCreateTag().putBoolean("fnaf_on", true); return icon; })
                 .displayItems((parameters, output) -> {
                     output.accept(LANTERNA);
                     output.accept(ALAVANCA_ITEM);
