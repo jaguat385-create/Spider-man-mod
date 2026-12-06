@@ -76,6 +76,65 @@ for name in ("Alavanca", "Porta"):
         target = ANIM / f"{name.lower()}.json"
         target.write_text(animation_path.read_text(encoding="utf-8"), encoding="utf-8")
 
+
+# Collision boxes are metadata only: never include them in the rendered mesh.
+# Generate Minecraft VoxelShapes from Blockbench bounding_box elements so the
+# collision always follows the model file without drawing these helper boxes.
+def minecraft_box(element):
+    start = element.get("from")
+    end = element.get("to")
+    if not start or not end:
+        raise ValueError(f"Invalid bounding_box element in model: {element.get('name')}")
+    # Match FnafMeshBlockRenderer: X is centered at 0.5, Y starts at block
+    # origin, and Z is mirrored around 0.5.
+    xs = sorted((0.5 + float(start[0]) / 16.0, 0.5 + float(end[0]) / 16.0))
+    ys = sorted((float(start[1]) / 16.0, float(end[1]) / 16.0))
+    zs = sorted((0.5 - float(start[2]) / 16.0, 0.5 - float(end[2]) / 16.0))
+    return [xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]]
+
+hitboxes = {}
+for source_name, output_name in (("Alavanca", "ALAVANCA"), ("Porta", "PORTA")):
+    project = json.loads((ROOT / f"{source_name}.bbmodel").read_text(encoding="utf-8"))
+    boxes = [
+        minecraft_box(element)
+        for element in project.get("elements", [])
+        if element.get("type") == "bounding_box" or element.get("name") == "bounding_box"
+    ]
+    if not boxes:
+        raise ValueError(f"No bounding_box elements found in {source_name}.bbmodel")
+    hitboxes[output_name] = boxes
+
+java_lines = [
+    "package br.com.fnafitems;",
+    "",
+    "import net.minecraft.world.phys.shapes.Shapes;",
+    "import net.minecraft.world.phys.shapes.VoxelShape;",
+    "",
+    "/** Generated from Blockbench bounding_box elements. These boxes are collision-only metadata. */",
+    "public final class FnafModelHitboxes {",
+    "    private FnafModelHitboxes() {}",
+]
+for key, boxes in hitboxes.items():
+    java_lines.append(f"    public static final VoxelShape {key} = combine(new double[][]{{")
+    for box in boxes:
+        java_lines.append("            {" + ", ".join(f"{value:.10f}D" for value in box) + "},")
+    java_lines.append("    });")
+java_lines += [
+    "",
+    "    private static VoxelShape combine(double[][] boxes) {",
+    "        VoxelShape result = Shapes.empty();",
+    "        for (double[] box : boxes) {",
+    "            result = Shapes.or(result, Shapes.box(box[0], box[1], box[2], box[3], box[4], box[5]));",
+    "        }",
+    "        return result;",
+    "    }",
+    "}",
+    "",
+]
+generated = ROOT / "src/main/java/br/com/fnafitems/FnafModelHitboxes.java"
+generated.parent.mkdir(parents=True, exist_ok=True)
+generated.write_text("\\n".join(java_lines), encoding="utf-8")
+
 print("Converted Blockbench mesh assets:")
 for name in MODELS.values():
     print(f" - {name}: {MESH / (name + '.json')}")
