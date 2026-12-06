@@ -1,7 +1,1 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {"layer0": "fnaf_items:item/lanterna_off"},
-  "overrides": [
-    {"predicate": {"fnaf_items:on": 1.0}, "model": "fnaf_items:item/lanterna_on"}
-  ]
-}
+{"parent":"minecraft:builtin/entity"}
