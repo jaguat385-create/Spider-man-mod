@@ -119,11 +119,8 @@ public class FnafItemsMod implements ModInitializer {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(POWERED); }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
-        // Hitbox copied from the new Blockbench bounding_box: from [-6.6,1.6,4] to [6.6,17.4,9.5].
-        // Converted with the renderer's 1/16 scale, centered X/Z and inverted Z axis.
-        private static final VoxelShape LEVER_SHAPE = Shapes.box(
-                0.0875D, 0.10D, -0.09375D,
-                0.9125D, 1.0875D, 0.25D);
+        // Collision only: generated from the model's Blockbench bounding_box element.
+        private static final VoxelShape LEVER_SHAPE = FnafModelHitboxes.ALAVANCA;
         @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return LEVER_SHAPE;
         }
@@ -157,11 +154,8 @@ public class FnafItemsMod implements ModInitializer {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
-        // Door leaf hitbox: 3 blocks wide and 2 blocks tall; decorative frame is excluded.
-        // The shape extends across neighboring block space to match the supplied model's dimensions.
-        private static final VoxelShape DOOR_LEAF_SHAPE = Shapes.box(
-                -1.0D, 0.0D, 0.40D,
-                 2.0D, 2.0D, 0.60D);
+        // Collision only: union of the four Blockbench bounding_box elements.
+        private static final VoxelShape DOOR_LEAF_SHAPE = FnafModelHitboxes.PORTA;
         @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
         }
