@@ -33,7 +33,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
                        MultiBufferSource buffers, int packedLight, int packedOverlay) {
         BlockState state = entity.getBlockState();
         String model = state.is(FnafItemsMod.ALAVANCA) ? "alavanca" : "porta";
-        MeshData data = load(model);
+        MeshData data = load(model, 0);
         if (data == null) return;
 
         poseStack.pushPose();
@@ -129,8 +129,34 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         return keys[keys.length - 1][1];
     }
 
-    private static MeshData load(String name) {
-        if (CACHE.containsKey(name)) return CACHE.get(name);
+    public static void renderLantern(net.minecraft.world.item.ItemStack stack,
+                                     net.minecraft.world.item.ItemDisplayContext mode,
+                                     PoseStack poseStack, MultiBufferSource buffers, int light, int overlay) {
+        boolean on = stack.hasTag() && stack.getTag().getBoolean("fnaf_on");
+        MeshData data = load("lanterna", on ? 1 : 0);
+        if (data == null) return;
+        poseStack.pushPose();
+        poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, 1.0F / 16.0F);
+        Matrix4f matrix = poseStack.last().pose();
+        Matrix3f normalMatrix = poseStack.last().normal();
+        VertexConsumer consumer = buffers.getBuffer(RenderType.entityCutoutNoCull(data.texture));
+        for (MeshPart part : data.parts) {
+            for (Face face : part.faces) {
+                if (face.indices.length < 3) continue;
+                for (int i = 1; i < face.indices.length - 1; i++) {
+                    emitTriangle(consumer, matrix, normalMatrix, part, face, 0.0F,
+                            face.indices[0], face.indices[i], face.indices[i + 1], light, overlay);
+                }
+            }
+        }
+        poseStack.popPose();
+    }
+
+    private static MeshData load(String name) { return load(name, 0); }
+
+    private static MeshData load(String name, int textureIndex) {
+        String cacheKey = name + "#" + textureIndex;
+        if (CACHE.containsKey(cacheKey)) return CACHE.get(cacheKey);
         ResourceLocation id = new ResourceLocation(FnafItemsMod.MOD_ID, "meshes/" + name + ".json");
         try {
             Resource resource = Minecraft.getInstance().getResourceManager().getResource(id).orElse(null);
@@ -139,7 +165,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
             try (InputStreamReader reader = new InputStreamReader(resource.open(), StandardCharsets.UTF_8)) {
                 root = JsonParser.parseReader(reader).getAsJsonObject();
             }
-            JsonObject firstTexture = root.getAsJsonArray("texture").get(0).getAsJsonObject();
+            JsonObject firstTexture = root.getAsJsonArray("texture").get(textureIndex).getAsJsonObject();
             ResourceLocation texture = new ResourceLocation(FnafItemsMod.MOD_ID, "textures/mesh/" + firstTexture.get("file").getAsString());
             int textureWidth = firstTexture.get("width").getAsInt();
             int textureHeight = firstTexture.get("height").getAsInt();
@@ -181,11 +207,11 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
                 parts.add(new MeshPart(vertices, faces, bone));
             }
             MeshData data = new MeshData(texture, parts);
-            CACHE.put(name, data);
+            CACHE.put(cacheKey, data);
             return data;
         } catch (Exception exception) {
             FnafItemsMod.LOGGER.error("Could not load custom mesh {}", name, exception);
-            CACHE.put(name, null);
+            CACHE.put(cacheKey, null);
             return null;
         }
     }
