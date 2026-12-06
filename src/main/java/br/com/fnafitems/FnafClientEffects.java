@@ -4,6 +4,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderers;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import br.com.fnafitems.client.FnafMeshBlockRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.core.BlockPos;
@@ -24,6 +25,7 @@ public final class FnafClientEffects implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         BlockEntityRenderers.register(FnafItemsMod.MESH_BLOCK_ENTITY, FnafMeshBlockRenderer::new);
+        BuiltinItemRendererRegistry.INSTANCE.register(FnafItemsMod.LANTERNA, FnafMeshBlockRenderer::renderLantern);
         ItemProperties.register(FnafItemsMod.LANTERNA, new ResourceLocation(FnafItemsMod.MOD_ID, "on"),
                 (stack, level, entity, seed) -> stack.hasTag() && stack.getTag().getBoolean("fnaf_on") ? 1.0F : 0.0F);
 
