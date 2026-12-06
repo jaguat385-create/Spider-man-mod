@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - "Aracna-WebMod-1.12.2-Forge.zip"
-      - ".github/workflows/build.yml"
+      - ".github/workflows/build.yml"\n      - "forge-src/**"
 
 permissions:
   contents: read
