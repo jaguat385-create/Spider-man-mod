@@ -1,6 +1,7 @@
 package br.com.aracna.webmod;
 
 import br.com.aracna.webmod.items.ItemWebShooter;
+import br.com.aracna.webmod.items.ItemWebGlove;
 import br.com.aracna.webmod.proxy.CommonProxy;
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
@@ -37,7 +38,7 @@ public class AracnaWebMod {
     @SubscribeEvent
     public static void registerItems(RegistryEvent.Register<Item> event) {
         WEB_SHOOTER = new ItemWebShooter().setRegistryName(MODID, "web_shooter").setTranslationKey(MODID + ".web_shooter").setCreativeTab(TAB).setMaxStackSize(1);
-        WEB_GLOVE = new Item().setRegistryName(MODID, "web_glove").setTranslationKey(MODID + ".web_glove").setCreativeTab(TAB).setMaxStackSize(1);
+        WEB_GLOVE = new ItemWebGlove().setRegistryName(MODID, "web_glove").setTranslationKey(MODID + ".web_glove").setCreativeTab(TAB);
         WEB_FLUID = new Item().setRegistryName(MODID, "web_fluid").setTranslationKey(MODID + ".web_fluid").setCreativeTab(TAB).setMaxStackSize(16);
         event.getRegistry().registerAll(WEB_SHOOTER, WEB_GLOVE, WEB_FLUID);
     }
