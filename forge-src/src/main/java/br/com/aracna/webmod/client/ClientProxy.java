@@ -7,6 +7,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.Item;
 import net.minecraft.client.renderer.entity.RenderSnowball;
+import net.minecraft.client.model.ModelBiped;
+import net.minecraftforge.client.event.RenderPlayerEvent;
 import net.minecraftforge.client.event.ModelRegistryEvent;
 import net.minecraftforge.client.event.RenderGameOverlayEvent;
 import net.minecraftforge.client.model.ModelLoader;
@@ -23,6 +25,8 @@ import org.lwjgl.input.Keyboard;
 public class ClientProxy extends CommonProxy {
     public static int selectedMode = 0;
     public static boolean launcherActive = false;
+    public static boolean swingActive = false;
+    private int releaseAnimationTicks = 0;
     private KeyBinding toggle, nextMode, fire, swing, zip, cinematic;
 
     @Override public void preInit() {
@@ -65,10 +69,43 @@ public class ClientProxy extends CommonProxy {
             mc.player.sendStatusMessage(new net.minecraft.util.text.TextComponentString("§bDisparo: " + new String[]{"Teia normal","Teia rápida","Ponte de teia"}[selectedMode]), true);
         }
         if (fire.isPressed() && launcherActive) WebGameplay.send(1, selectedMode);
-        if (swing.isPressed()) WebGameplay.send(2, 0);
-        if (zip.isPressed()) WebGameplay.send(3, 0);
+        if (swing.isPressed()) {
+            swingActive = !swingActive;
+            if (!swingActive) releaseAnimationTicks = 12;
+            WebGameplay.send(2, 0);
+        }
+        if (zip.isPressed()) { releaseAnimationTicks = 8; WebGameplay.send(3, 0); }
         if (cinematic.isPressed()) mc.gameSettings.hideGUI = !mc.gameSettings.hideGUI;
     }
+    @SubscribeEvent public void playerPose(RenderPlayerEvent.Pre event) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (event.getEntityPlayer() != mc.player) return;
+        ModelBiped model = event.getRenderer().getMainModel();
+        if (swingActive) {
+            if (mc.player.isSneaking()) {
+                model.bipedBody.rotateAngleZ = (float)Math.PI;
+                model.bipedHead.rotateAngleZ = (float)Math.PI;
+                model.bipedRightArm.rotateAngleX = -1.1F;
+                model.bipedLeftArm.rotateAngleX = -1.1F;
+            } else {
+                model.bipedRightArm.rotateAngleX = -2.25F;
+                model.bipedLeftArm.rotateAngleX = -2.25F;
+                model.bipedRightArm.rotateAngleZ = -0.18F;
+                model.bipedLeftArm.rotateAngleZ = 0.18F;
+                model.bipedRightLeg.rotateAngleX = 0.35F;
+                model.bipedLeftLeg.rotateAngleX = -0.35F;
+            }
+        } else if (releaseAnimationTicks > 0) {
+            model.bipedRightArm.rotateAngleX = -1.35F;
+            model.bipedLeftArm.rotateAngleX = -1.35F;
+            model.bipedRightArm.rotateAngleZ = -0.55F;
+            model.bipedLeftArm.rotateAngleZ = 0.55F;
+            model.bipedRightLeg.rotateAngleX = -0.45F;
+            model.bipedLeftLeg.rotateAngleX = -0.45F;
+            releaseAnimationTicks--;
+        }
+    }
+
     @SubscribeEvent public void overlay(RenderGameOverlayEvent.Post event) {
         if (event.getType() != RenderGameOverlayEvent.ElementType.ALL) return;
         Minecraft mc = Minecraft.getMinecraft();
