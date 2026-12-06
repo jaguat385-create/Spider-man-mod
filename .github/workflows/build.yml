@@ -23,7 +23,7 @@ jobs:
           ffmpeg -y -i alavanca.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/alavanca.ogg
           ffmpeg -y -i porta.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/porta.ogg
           ffmpeg -y -i lanterna.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/lanterna.ogg
-          cp lanterna_on.png src/main/resources/icon.png
+          cp mod_icon.png src/main/resources/icon.png
       - name: Build Fabric mod
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
