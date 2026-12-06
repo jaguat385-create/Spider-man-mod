@@ -1,1 +1,6 @@
-{"variants":{"open=false":{"model":"fnaf_items:block/porta"},"open=true":{"model":"fnaf_items:block/porta"}}}
+{
+  "variants": {
+    "open=false": { "model": "fnaf_items:block/porta" },
+    "open=true": { "model": "fnaf_items:block/porta_open", "y": 90 }
+  }
+}
