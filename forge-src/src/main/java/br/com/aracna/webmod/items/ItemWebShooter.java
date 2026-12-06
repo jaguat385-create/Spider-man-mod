@@ -1,6 +1,7 @@
 package br.com.aracna.webmod.items;
 
 import br.com.aracna.webmod.client.gui.GuiWebConfig;
+import net.minecraft.client.Minecraft;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -13,7 +14,7 @@ public class ItemWebShooter extends Item {
     @Override
     public ActionResult<ItemStack> onItemRightClick(World world, EntityPlayer player, EnumHand hand) {
         ItemStack stack = player.getHeldItem(hand);
-        if (world.isRemote) player.openGuiDummy();
+        if (world.isRemote) Minecraft.getMinecraft().displayGuiScreen(new GuiWebConfig());
         return new ActionResult<ItemStack>(EnumActionResult.SUCCESS, stack);
     }
 }
