@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [" I ", "RSR", " L "],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "R": {"item": "minecraft:redstone"},
+    "S": {"item": "minecraft:string"},
+    "L": {"item": "minecraft:leather"}
+  },
+  "result": {"item": "aracna_webmod:web_shooter"}
+}
