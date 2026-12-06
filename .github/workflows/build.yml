@@ -31,6 +31,21 @@ jobs:
           echo "dir=$PROJECT" >> "$GITHUB_OUTPUT"
           echo "Projeto encontrado: $PROJECT"
 
+
+      - name: Auditar estrutura do projeto antes dos ajustes
+        working-directory: extracted
+        shell: bash
+        run: |
+          echo "=== ARQUIVOS JAVA ==="
+          find . -path '*/src/main/java/*' -type f -name '*.java' -print | sort
+          echo "=== RECURSOS ==="
+          find . -path '*/src/main/resources/*' -type f -print | sort
+          echo "=== CLASSES JAVA ==="
+          while IFS= read -r file; do
+            echo "--- $file"
+            sed -n '1,240p' "$file"
+          done < <(find . -path '*/src/main/java/*' -type f -name '*.java' | sort)
+
       - name: Corrigir compatibilidade com ForgeGradle 2.3
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
