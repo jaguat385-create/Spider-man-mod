@@ -1,4 +1,3 @@
-
 name: Extrair, detectar e compilar Aracna Web Mod
 
 on:
@@ -7,6 +6,8 @@ on:
     paths:
       - "*.zip"
       - "**/*.zip"
+      - "build.gradle"
+      - ".github/workflows/build.yml"
 
 permissions:
   contents: read
@@ -25,6 +26,15 @@ jobs:
           find . -maxdepth 3 -type f -name "*.zip" \
             -not -path "./extracted/*" \
             -exec unzip -o {} -d extracted \;
+
+      - name: Corrigir dependência antiga do Forge 1.12.2
+        run: |
+          while IFS= read -r file; do
+            if grep -qiE "ForgeGradle|net.minecraftforge.gradle" "$file"; then
+              sed -i "s/1.12.2-14.23.5.2860/1.12.2-14.23.5.2847/g" "$file"
+              echo "Versão Forge ajustada em: $file"
+            fi
+          done < <(find extracted -name "build.gradle")
 
       - name: Detectar versão
         id: detect
