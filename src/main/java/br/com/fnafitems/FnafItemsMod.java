@@ -20,6 +20,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
@@ -33,6 +39,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class FnafItemsMod implements ModInitializer {
+    public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final String MOD_ID = "fnaf_items";
     public static final ResourceLocation ALAVANCA_ID = id("alavanca");
     public static final ResourceLocation PORTA_ID = id("porta");
@@ -51,6 +58,7 @@ public class FnafItemsMod implements ModInitializer {
     public static SoundEvent SOM_ALAVANCA;
     public static SoundEvent SOM_PORTA;
     public static SoundEvent SOM_LANTERNA;
+    public static BlockEntityType<FnafMeshBlockEntity> MESH_BLOCK_ENTITY;
 
     private static final Map<BlockPos, Long> BLOCK_LOCKS = new HashMap<>();
 
@@ -62,6 +70,8 @@ public class FnafItemsMod implements ModInitializer {
                 new SwitchBlock(BlockBehaviour.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()));
         PORTA = Registry.register(BuiltInRegistries.BLOCK, PORTA_ID,
                 new DoorControlBlock(BlockBehaviour.Properties.of().mapColor(MapColor.WOOD).strength(3.0F).sound(SoundType.WOOD).noOcclusion()));
+        MESH_BLOCK_ENTITY = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, id("mesh_block"),
+                BlockEntityType.Builder.of(FnafMeshBlockEntity::new, ALAVANCA, PORTA).build(null));
 
         ALAVANCA_ITEM = Registry.register(BuiltInRegistries.ITEM, ALAVANCA_ID, new BlockItem(ALAVANCA, new Item.Properties()));
         PORTA_ITEM = Registry.register(BuiltInRegistries.ITEM, PORTA_ID, new BlockItem(PORTA, new Item.Properties()));
@@ -97,12 +107,14 @@ public class FnafItemsMod implements ModInitializer {
         return false;
     }
 
-    public static class SwitchBlock extends Block {
+    public static class SwitchBlock extends Block implements EntityBlock {
         public SwitchBlock(BlockBehaviour.Properties properties) {
             super(properties);
             registerDefaultState(defaultBlockState().setValue(POWERED, false));
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(POWERED); }
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
+        @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             if (!level.isClientSide) {
@@ -122,12 +134,14 @@ public class FnafItemsMod implements ModInitializer {
         }
     }
 
-    public static class DoorControlBlock extends Block {
+    public static class DoorControlBlock extends Block implements EntityBlock {
         public DoorControlBlock(BlockBehaviour.Properties properties) {
             super(properties);
             registerDefaultState(defaultBlockState().setValue(OPEN, false));
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
+        @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
             // A porta é controlada exclusivamente pela alavanca conectada.
