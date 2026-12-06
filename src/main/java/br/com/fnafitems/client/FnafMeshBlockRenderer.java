@@ -31,7 +31,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
     public FnafMeshBlockRenderer(net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider.Context context) {}
 
     @Override
-    public boolean rendersOutsideBoundingBox(FnafMeshBlockEntity entity) { return true; }
+    public boolean shouldRenderOffScreen(FnafMeshBlockEntity entity) { return true; }
 
     @Override
     public void render(FnafMeshBlockEntity entity, float partialTick, PoseStack poseStack,
