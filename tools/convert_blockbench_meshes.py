@@ -133,7 +133,7 @@ java_lines += [
 ]
 generated = ROOT / "src/main/java/br/com/fnafitems/FnafModelHitboxes.java"
 generated.parent.mkdir(parents=True, exist_ok=True)
-generated.write_text("\\n".join(java_lines), encoding="utf-8")
+generated.write_text("\n".join(java_lines), encoding="utf-8")
 
 print("Converted Blockbench mesh assets:")
 for name in MODELS.values():
