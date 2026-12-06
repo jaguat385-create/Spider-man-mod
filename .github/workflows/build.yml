@@ -38,6 +38,25 @@ jobs:
           find . -name build.gradle -print
           sed -i 's/1.12.2-14.23.5.2860/1.12.2-14.23.5.2847/g' build.gradle
 
+      - name: Corrigir nomes de tradução nas mappings stable_39
+        working-directory: ${{ steps.project.outputs.dir }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          changed = []
+          for path in Path("src/main/java").rglob("*.java"):
+              source = path.read_text(encoding="utf-8")
+              if "setUnlocalizedName" in source:
+                  path.write_text(source.replace("setUnlocalizedName", "setTranslationKey"), encoding="utf-8")
+                  changed.append(str(path))
+
+          if not changed:
+              raise SystemExit("Nenhuma ocorrência de setUnlocalizedName encontrada; patch não aplicado.")
+          print("Mappings stable_39 corrigidas em: " + ", ".join(changed))
+          PY
+
       - name: Corrigir registro dos modelos e remover evento vazio
         working-directory: ${{ steps.project.outputs.dir }}
         shell: bash
