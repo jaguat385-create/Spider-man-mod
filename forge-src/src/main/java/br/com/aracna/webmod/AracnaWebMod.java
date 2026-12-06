@@ -3,7 +3,7 @@ package br.com.aracna.webmod;
 import br.com.aracna.webmod.items.ItemWebShooter;
 import br.com.aracna.webmod.proxy.CommonProxy;
 import net.minecraft.creativetab.CreativeTabs;
-import net.minecraft.item.Item;
+import net.minecraft.item.Item;\nimport net.minecraft.item.ItemStack;
 import net.minecraftforge.event.RegistryEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.SidedProxy;
@@ -19,7 +19,7 @@ public class AracnaWebMod {
     public static final String VERSION = "0.2.0";
 
     public static final CreativeTabs TAB = new CreativeTabs("aracna_webmod") {
-        @Override public Item getTabIconItem() { return WEB_SHOOTER; }
+        @Override public ItemStack createIcon() { return new ItemStack(WEB_SHOOTER); }
     };
 
     @SidedProxy(clientSide = "br.com.aracna.webmod.client.ClientProxy", serverSide = "br.com.aracna.webmod.proxy.CommonProxy")
