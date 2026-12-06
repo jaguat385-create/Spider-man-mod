@@ -113,7 +113,8 @@ public class FnafItemsMod implements ModInitializer {
                 if (level instanceof ServerLevel server) {
                     BlockPos target = FnafLinks.get(server).get(pos);
                     if (target != null && server.getBlockState(target).getBlock() instanceof DoorControlBlock) {
-                        DoorControlBlock.toggle(server, target);
+                        // OFF abre; ON fecha. A porta sempre acompanha o estado real da alavanca.
+                        DoorControlBlock.setFromLever(server, target, !next);
                     }
                 }
             }
@@ -129,13 +130,14 @@ public class FnafItemsMod implements ModInitializer {
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
-            if (!level.isClientSide) toggle(level, pos);
-            return InteractionResult.sidedSuccess(level.isClientSide);
+            // A porta é controlada exclusivamente pela alavanca conectada.
+            return InteractionResult.PASS;
         }
-        static void toggle(Level level, BlockPos pos) {
+        static void setFromLever(Level level, BlockPos pos, boolean shouldOpen) {
             BlockState state = level.getBlockState(pos);
-            if (!(state.getBlock() instanceof DoorControlBlock) || locked(level, pos, 45)) return;
-            level.setBlock(pos, state.setValue(OPEN, !state.getValue(OPEN)), 3);
+            if (!(state.getBlock() instanceof DoorControlBlock)) return;
+            if (state.getValue(OPEN) == shouldOpen || locked(level, pos, 45)) return;
+            level.setBlock(pos, state.setValue(OPEN, shouldOpen), 3);
             level.playSound(null, pos, SOM_PORTA, SoundSource.BLOCKS, 1.0F, 1.0F);
         }
     }
@@ -147,7 +149,8 @@ public class FnafItemsMod implements ModInitializer {
             CompoundTag tag = stack.getOrCreateTag();
             long now = level.getGameTime();
             if (tag.getLong("fnaf_next_use") > now) return InteractionResultHolder.fail(stack);
-            tag.putLong("fnaf_next_use", now + 3);
+            // Pequena trava para impedir cliques repetidos durante o som de alternância.
+            tag.putLong("fnaf_next_use", now + 6);
             boolean turnOn = !tag.getBoolean("fnaf_on");
             tag.putBoolean("fnaf_on", turnOn);
             if (turnOn) tag.putLong("fnaf_flashlight_started", now);
@@ -185,6 +188,8 @@ public class FnafItemsMod implements ModInitializer {
                 return InteractionResult.FAIL;
             }
             FnafLinks.get(server).put(first, clicked);
+            boolean leverOn = server.getBlockState(first).getValue(POWERED);
+            DoorControlBlock.setFromLever(server, clicked, !leverOn);
             tag.remove("first_x"); tag.remove("first_y"); tag.remove("first_z");
             if (context.getPlayer() != null) context.getPlayer().displayClientMessage(Component.literal("Alavanca conectada à porta!"), true);
             return InteractionResult.CONSUME;
