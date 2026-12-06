@@ -36,6 +36,16 @@ jobs:
             fi
           done < <(find extracted -name "build.gradle")
 
+      - name: Corrigir nome do método nas mappings stable_39
+        if: always()
+        run: |
+          while IFS= read -r file; do
+            if grep -q "setUnlocalizedName" "$file"; then
+              sed -i "s/setUnlocalizedName/setTranslationKey/g" "$file"
+              echo "Método corrigido em: $file"
+            fi
+          done < <(find extracted -path "*/src/main/java/*" -name "*.java")
+
       - name: Detectar versão
         id: detect
         run: |
