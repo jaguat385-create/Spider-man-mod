@@ -98,7 +98,7 @@ public class FnafItemsMod implements ModInitializer {
     }
 
     public static class SwitchBlock extends Block {
-        public SwitchBlock(Properties properties) {
+        public SwitchBlock(BlockBehaviour.Properties properties) {
             super(properties);
             registerDefaultState(defaultBlockState().setValue(POWERED, false));
         }
@@ -122,7 +122,7 @@ public class FnafItemsMod implements ModInitializer {
     }
 
     public static class DoorControlBlock extends Block {
-        public DoorControlBlock(Properties properties) {
+        public DoorControlBlock(BlockBehaviour.Properties properties) {
             super(properties);
             registerDefaultState(defaultBlockState().setValue(OPEN, false));
         }
