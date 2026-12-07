@@ -29,16 +29,9 @@ public final class ArtisanalWorkbenchBlock extends Block {
     }
 
     @Override
-    protected InteractionResult use(BlockState state, Level level, BlockPos pos, Player player,
-                                    InteractionHand hand, BlockHitResult hit) {
-        ItemStack held = player.getItemInHand(hand);
+    protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
+                                           Player player, InteractionHand hand, BlockHitResult hit) {
         if (level.isClientSide) return InteractionResult.SUCCESS;
-
-        if (state.getValue(CLAY_READY)) {
-            popResource(level, pos.above(), new ItemStack(ModBlocks.BARRO_ITEM.get()));
-            level.setBlock(pos, state.setValue(HAS_SOIL, false).setValue(CLAY_READY, false), 3);
-            return InteractionResult.SUCCESS;
-        }
 
         if (!state.getValue(HAS_SOIL) && held.is(ModBlocks.TERRA_SECA_ITEM.get())) {
             if (!player.getAbilities().instabuild) held.shrink(1);
@@ -46,7 +39,8 @@ public final class ArtisanalWorkbenchBlock extends Block {
             return InteractionResult.SUCCESS;
         }
 
-        if (state.getValue(HAS_SOIL) && held.is(ModBlocks.CANTARO_COM_AGUA.get())) {
+        if (state.getValue(HAS_SOIL) && !state.getValue(CLAY_READY)
+                && held.is(ModBlocks.CANTARO_COM_AGUA.get())) {
             if (!player.getAbilities().instabuild) {
                 held.shrink(1);
                 ItemStack emptyJug = new ItemStack(ModBlocks.CANTARO_VAZIO.get());
@@ -58,4 +52,16 @@ public final class ArtisanalWorkbenchBlock extends Block {
 
         return InteractionResult.PASS;
     }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
+                                                Player player, BlockHitResult hit) {
+        if (!state.getValue(CLAY_READY)) return InteractionResult.PASS;
+        if (!level.isClientSide) {
+            popResource(level, pos.above(), new ItemStack(ModBlocks.BARRO_ITEM.get()));
+            level.setBlock(pos, state.setValue(HAS_SOIL, false).setValue(CLAY_READY, false), 3);
+        }
+        return InteractionResult.SUCCESS;
+    }
+
 }
