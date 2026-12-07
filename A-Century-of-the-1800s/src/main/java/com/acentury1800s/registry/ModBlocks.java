@@ -51,6 +51,14 @@ public final class ModBlocks {
                         output.accept(TERRA_RACHADA_ITEM.get());
                     }).build());
 
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> NATUREZA_TAB = TABS.register("natureza_caatinga",
+            () -> CreativeModeTab.builder()
+                    .title(Component.translatable("itemGroup.acentury1800s.natureza"))
+                    .icon(() -> new ItemStack(FOLHAS_ITEM.get()))
+                    .displayItems((parameters, output) -> {
+                        // Vegetação, cactos, árvores e frutos da Caatinga serão adicionados aqui.
+                    }).build());
+
     private static DeferredHolder<Item, Item> blockItem(String name, DeferredHolder<Block, Block> block) {
         return ITEMS.register(name, () -> new BlockItem(block.get(), new Item.Properties()));
     }
