@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "moddetestes:block/filtro_barro"
+      "model": "moddetestes:block/filtrobarro"
     }
   }
 }
