@@ -18,9 +18,9 @@ public final class ModDeTestes {
 
     private void addCreativeContents(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
-            event.accept(TestContent.BLOCO_TESTE_ITEM);
-            event.accept(TestContent.BLOCO_SEM_COLISAO_ITEM);
-            event.accept(TestContent.ITEM_TESTE);
+            event.accept(TestContent.BLOCO_TESTE_ITEM.get());
+            event.accept(TestContent.BLOCO_SEM_COLISAO_ITEM.get());
+            event.accept(TestContent.ITEM_TESTE.get());
         }
     }
 }
