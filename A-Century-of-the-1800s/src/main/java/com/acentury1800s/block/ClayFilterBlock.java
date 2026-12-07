@@ -1,6 +1,7 @@
 package com.acentury1800s.block;
 
 import com.acentury1800s.registry.ModBlocks;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -11,6 +12,11 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 
 public final class ClayFilterBlock extends FallingBlock {
+    public static final MapCodec<ClayFilterBlock> CODEC = simpleCodec(ClayFilterBlock::new);
+
+    @Override
+    public MapCodec<? extends FallingBlock> codec() { return CODEC; }
+
     public ClayFilterBlock(Properties properties) { super(properties); }
 
     @Override
@@ -26,7 +32,7 @@ public final class ClayFilterBlock extends FallingBlock {
     }
 
     @Override
-    protected void onLand(Level level, BlockPos pos, BlockState state, BlockState replaceableState,
+    public void onLand(Level level, BlockPos pos, BlockState state, BlockState replaceableState,
                           net.minecraft.world.entity.item.FallingBlockEntity fallingBlock) {
         if (!level.isClientSide) {
             popResource(level, pos, new ItemStack(ModBlocks.FILTRO_BARRO_QUEBRADO.get()));
