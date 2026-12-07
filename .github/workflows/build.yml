@@ -28,7 +28,7 @@ jobs:
           ffmpeg -y -i "FNAF Items/lanterna.mp3" -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/lanterna.ogg
           cp "FNAF Items/mod_icon.png" src/main/resources/icon.png
       - name: Convert Blockbench mesh models and animations
-        run: python3 tools/convert_blockbench_meshes.py
+        run: python3 "FNAF Items/convert_blockbench_meshes.py"
       - name: Build Fabric mod
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
