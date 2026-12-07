@@ -10,6 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -36,6 +37,10 @@ public final class ModBlocks {
             () -> new Block(BlockBehaviour.Properties.of().strength(0.6F)));
     public static final DeferredHolder<Block, Block> FLOR_CACTO = BLOCKS.register("flor_cacto",
             () -> new FlowerBlock(MobEffects.SATURATION, 0, BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS)));
+    public static final DeferredHolder<Block, Block> MANDACARU = BLOCKS.register("mandacaru",
+            () -> new CactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
+    public static final DeferredHolder<Block, Block> XIQUE_XIQUE = BLOCKS.register("xique_xique",
+            () -> new CactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
 
     public static final DeferredHolder<Item, Item> BARRO_ITEM = blockItem("barro", BARRO);
     public static final DeferredHolder<Item, Item> MADEIRA_ITEM = blockItem("madeira", MADEIRA);
@@ -44,6 +49,8 @@ public final class ModBlocks {
     public static final DeferredHolder<Item, Item> TERRA_SECA_ITEM = blockItem("terra_seca", TERRA_SECA);
     public static final DeferredHolder<Item, Item> TERRA_RACHADA_ITEM = blockItem("terra_rachada", TERRA_RACHADA);
     public static final DeferredHolder<Item, Item> FLOR_CACTO_ITEM = blockItem("flor_cacto", FLOR_CACTO);
+    public static final DeferredHolder<Item, Item> MANDACARU_ITEM = blockItem("mandacaru", MANDACARU);
+    public static final DeferredHolder<Item, Item> XIQUE_XIQUE_ITEM = blockItem("xique_xique", XIQUE_XIQUE);
     public static final DeferredHolder<Block, Block> BANCADA_ARTESANAL = BLOCKS.register("bancada_artesanal",
             () -> new ArtisanalWorkbenchBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD)));
     public static final DeferredHolder<Item, Item> BANCADA_ARTESANAL_ITEM = blockItem("bancada_artesanal", BANCADA_ARTESANAL);
@@ -74,6 +81,8 @@ public final class ModBlocks {
                     .icon(() -> new ItemStack(FOLHAS_ITEM.get()))
                     .displayItems((parameters, output) -> {
                         output.accept(FLOR_CACTO_ITEM.get());
+                        output.accept(MANDACARU_ITEM.get());
+                        output.accept(XIQUE_XIQUE_ITEM.get());
                     }).build());
 
     private static DeferredHolder<Item, Item> blockItem(String name, DeferredHolder<Block, Block> block) {

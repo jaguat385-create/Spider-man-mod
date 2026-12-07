@@ -30,4 +30,4 @@ O projeto fica isolado nesta pasta e possui compilação própria pelo workflow 
 
 
 ## Bancada artesanal
-A bancada artesanal não abre uma interface. O jogador coloca um bloco de Terra Seca na bancada e usa um Cântaro com Água para preparar barro. O barro pronto pode ser recolhido diretamente. O cântaro com água é consumido no processo e devolve um Cântaro Vazio.
+A bancada artesanal não abre uma interface. O jogador coloca um bloco de Terra Seca na bancada e usa um Cântaro com Água para preparar barro. O barro pronto pode ser recolhido diretamente. O cântaro com água é consumido no processo e devolve um Cântaro Vazio. Os blocos Mandacaru e Xique-xique foram adicionados como cactos sólidos da Caatinga.
