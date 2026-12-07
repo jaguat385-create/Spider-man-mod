@@ -21,6 +21,8 @@ public final class ModDeTestes {
             event.accept(TestContent.BLOCO_TESTE_ITEM.get());
             event.accept(TestContent.BLOCO_SEM_COLISAO_ITEM.get());
             event.accept(TestContent.ITEM_TESTE.get());
+            event.accept(TestContent.BALDE_VAZIO_TESTE.get());
+            event.accept(TestContent.BALDE_COM_AGUA_TESTE.get());
         }
     }
 }

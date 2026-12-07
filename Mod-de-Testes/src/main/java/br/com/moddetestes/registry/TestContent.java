@@ -29,6 +29,12 @@ public final class TestContent {
     public static final DeferredHolder<Item, Item> ITEM_TESTE = ITEMS.register(
             "item_teste", () -> new Item(new Item.Properties())
     );
+    public static final DeferredHolder<Item, Item> BALDE_VAZIO_TESTE = ITEMS.register(
+            "balde_vazio_teste", () -> new Item(new Item.Properties().stacksTo(1))
+    );
+    public static final DeferredHolder<Item, Item> BALDE_COM_AGUA_TESTE = ITEMS.register(
+            "balde_com_agua_teste", () -> new Item(new Item.Properties().stacksTo(1))
+    );
 
     private TestContent() {}
 }

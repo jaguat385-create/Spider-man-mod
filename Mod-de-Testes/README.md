@@ -25,3 +25,9 @@ gradle --no-daemon build
 O JAR será gerado em `build/libs/moddetestes-0.1.0.jar`.
 
 Este projeto é separado de `A-Century-of-the-1800s/` e `FNAF-Items/`.
+
+
+## Modelos de teste
+- **Balde de Teste (Vazio):** usa a geometria `Balde.json` com a textura do balde vazio.
+- **Balde de Teste (Com Água):** usa a mesma geometria com a textura do balde cheio.
+- Ambos são itens 3D, não blocos, e aparecem na aba **Utilidades**.
