@@ -4,8 +4,8 @@
 	"parent": "Filtro",
 	"texture_size": [128, 128],
 	"textures": {
-		"0": "block/Filtro",
-		"particle": "block/Filtro"
+		"0": "moddetestes:block/filtro",
+		"particle": "moddetestes:block/filtro"
 	},
 	"elements": [
 		{
