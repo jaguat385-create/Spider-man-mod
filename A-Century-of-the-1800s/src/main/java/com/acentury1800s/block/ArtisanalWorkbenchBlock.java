@@ -3,6 +3,7 @@ package com.acentury1800s.block;
 import com.acentury1800s.registry.ModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -29,14 +30,14 @@ public final class ArtisanalWorkbenchBlock extends Block {
     }
 
     @Override
-    protected InteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
+    protected ItemInteractionResult useItemOn(ItemStack held, BlockState state, Level level, BlockPos pos,
                                            Player player, InteractionHand hand, BlockHitResult hit) {
-        if (level.isClientSide) return InteractionResult.SUCCESS;
+        if (level.isClientSide) return ItemInteractionResult.SUCCESS;
 
         if (!state.getValue(HAS_SOIL) && held.is(ModBlocks.TERRA_SECA_ITEM.get())) {
             if (!player.getAbilities().instabuild) held.shrink(1);
             level.setBlock(pos, state.setValue(HAS_SOIL, true), 3);
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
         if (state.getValue(HAS_SOIL) && !state.getValue(CLAY_READY)
@@ -47,10 +48,10 @@ public final class ArtisanalWorkbenchBlock extends Block {
                 if (!player.getInventory().add(emptyJug)) popResource(level, pos.above(), emptyJug);
             }
             level.setBlock(pos, state.setValue(CLAY_READY, true), 3);
-            return InteractionResult.SUCCESS;
+            return ItemInteractionResult.SUCCESS;
         }
 
-        return InteractionResult.PASS;
+        return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @Override
