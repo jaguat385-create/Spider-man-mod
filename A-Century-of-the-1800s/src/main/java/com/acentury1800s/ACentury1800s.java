@@ -3,7 +3,7 @@ package com.acentury1800s;
 import com.acentury1800s.registry.ModBlocks;
 import com.mojang.logging.LogUtils;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.neoforged.bus.api.IEventBus;
 import org.slf4j.Logger;
 
 @Mod(ACentury1800s.MOD_ID)
@@ -11,8 +11,7 @@ public final class ACentury1800s {
     public static final String MOD_ID = "acentury1800s";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    public ACentury1800s() {
-        var modBus = FMLJavaModLoadingContext.get().getModEventBus();
+    public ACentury1800s(IEventBus modBus) {
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         ModBlocks.TABS.register(modBus);

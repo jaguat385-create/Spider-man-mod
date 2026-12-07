@@ -82,7 +82,8 @@ tasks.register('generateCaatingaAssets') {
             'block.acentury1800s.terra_seca': 'Terra Seca',
             'block.acentury1800s.terra_rachada': 'Terra Rachada',
             'block.acentury1800s.flor_cacto': 'Flor de Cacto',
-            'itemGroup.acentury1800s': 'A Century of the 1800s'
+            'itemGroup.acentury1800s': 'A Century of the 1800s',
+            'itemGroup.acentury1800s.natureza': 'Natureza da Caatinga'
         ]
         def langFile = new File(root, 'assets/acentury1800s/lang/pt_br.json')
         langFile.parentFile.mkdirs()

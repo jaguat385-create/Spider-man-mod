@@ -8,8 +8,9 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.BushBlock;
+import net.minecraft.world.level.block.FlowerBlock;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -33,7 +34,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> TERRA_RACHADA = BLOCKS.register("terra_rachada",
             () -> new Block(BlockBehaviour.Properties.of().strength(0.6F)));
     public static final DeferredHolder<Block, Block> FLOR_CACTO = BLOCKS.register("flor_cacto",
-            () -> new BushBlock(BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS)));
+            () -> new FlowerBlock(MobEffects.SATURATION, 0, BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS)));
 
     public static final DeferredHolder<Item, Item> BARRO_ITEM = blockItem("barro", BARRO);
     public static final DeferredHolder<Item, Item> MADEIRA_ITEM = blockItem("madeira", MADEIRA);
