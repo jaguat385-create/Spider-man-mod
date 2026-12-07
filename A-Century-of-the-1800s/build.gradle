@@ -27,10 +27,6 @@ neoForge {
     }
 }
 
-sourceSets.main.resources {
-    srcDir 'src/generated/resources'
-}
-
 tasks.withType(ProcessResources).configureEach {
     def replaceProperties = [
         minecraft_version: minecraft_version,
