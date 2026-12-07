@@ -27,3 +27,7 @@ O jogador chega por uma estrada de terra, a cavalo e com uma carroça, em um mun
 - `src/generated/resources/`: recursos gerados durante o desenvolvimento.
 
 O projeto fica isolado nesta pasta e possui compilação própria pelo workflow `.github/workflows/build-century.yml`, sem alterar o projeto FNAF.
+
+
+## Bancada artesanal
+A bancada artesanal não abre uma interface. O jogador coloca um bloco de Terra Seca na bancada e usa um Cântaro com Água para preparar barro. O barro pronto pode ser recolhido diretamente. O cântaro com água é consumido no processo e devolve um Cântaro Vazio.

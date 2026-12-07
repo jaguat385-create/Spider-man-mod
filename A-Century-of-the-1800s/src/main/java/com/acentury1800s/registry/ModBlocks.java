@@ -1,6 +1,7 @@
 package com.acentury1800s.registry;
 
 import com.acentury1800s.ACentury1800s;
+import com.acentury1800s.block.ArtisanalWorkbenchBlock;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -43,6 +44,13 @@ public final class ModBlocks {
     public static final DeferredHolder<Item, Item> TERRA_SECA_ITEM = blockItem("terra_seca", TERRA_SECA);
     public static final DeferredHolder<Item, Item> TERRA_RACHADA_ITEM = blockItem("terra_rachada", TERRA_RACHADA);
     public static final DeferredHolder<Item, Item> FLOR_CACTO_ITEM = blockItem("flor_cacto", FLOR_CACTO);
+    public static final DeferredHolder<Block, Block> BANCADA_ARTESANAL = BLOCKS.register("bancada_artesanal",
+            () -> new ArtisanalWorkbenchBlock(BlockBehaviour.Properties.of().strength(2.0F, 3.0F).sound(SoundType.WOOD)));
+    public static final DeferredHolder<Item, Item> BANCADA_ARTESANAL_ITEM = blockItem("bancada_artesanal", BANCADA_ARTESANAL);
+    public static final DeferredHolder<Item, Item> CANTARO_VAZIO = ITEMS.register("cantaro_vazio",
+            () -> new Item(new Item.Properties().stacksTo(16)));
+    public static final DeferredHolder<Item, Item> CANTARO_COM_AGUA = ITEMS.register("cantaro_com_agua",
+            () -> new Item(new Item.Properties().stacksTo(1)));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CAATINGA_TAB = TABS.register("caatinga",
             () -> CreativeModeTab.builder()
@@ -55,6 +63,9 @@ public final class ModBlocks {
                         output.accept(PEDRA_ITEM.get());
                         output.accept(TERRA_SECA_ITEM.get());
                         output.accept(TERRA_RACHADA_ITEM.get());
+                        output.accept(BANCADA_ARTESANAL_ITEM.get());
+                        output.accept(CANTARO_VAZIO.get());
+                        output.accept(CANTARO_COM_AGUA.get());
                     }).build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> NATUREZA_TAB = TABS.register("natureza_caatinga",

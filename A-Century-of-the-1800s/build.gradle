@@ -79,11 +79,39 @@ tasks.register('generateCaatingaAssets') {
             'block.acentury1800s.terra_rachada': 'Terra Rachada',
             'block.acentury1800s.flor_cacto': 'Flor de Cacto',
             'itemGroup.acentury1800s': 'A Century of the 1800s',
-            'itemGroup.acentury1800s.natureza': 'Natureza da Caatinga'
+            'itemGroup.acentury1800s.natureza': 'Natureza da Caatinga',
+            'block.acentury1800s.bancada_artesanal': 'Bancada Artesanal',
+            'item.acentury1800s.cantaro_vazio': 'Cântaro Vazio',
+            'item.acentury1800s.cantaro_com_agua': 'Cântaro com Água'
         ]
         def langFile = new File(root, 'assets/acentury1800s/lang/pt_br.json')
         langFile.parentFile.mkdirs()
         langFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(lang))
+        def benchStates = [
+            'has_soil=false,clay_ready=false': 'bancada_artesanal',
+            'has_soil=true,clay_ready=false': 'bancada_com_terra',
+            'has_soil=true,clay_ready=true': 'bancada_com_barro'
+        ]
+        def benchStateFile = new File(root, 'assets/acentury1800s/blockstates/bancada_artesanal.json')
+        benchStateFile.parentFile.mkdirs()
+        benchStateFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([variants: benchStates.collectEntries { key, model -> [(key): [model: "acentury1800s:block/${model}"]] }]))
+        ['bancada_artesanal', 'bancada_com_terra', 'bancada_com_barro'].each { modelName ->
+            def modelFile = new File(root, "assets/acentury1800s/models/block/${modelName}.json")
+            modelFile.parentFile.mkdirs()
+            modelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:block/cube_all', textures: [all: 'acentury1800s:block/madeira']]))
+        }
+        def benchItemModel = new File(root, 'assets/acentury1800s/models/item/bancada_artesanal.json')
+        benchItemModel.parentFile.mkdirs()
+        benchItemModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'acentury1800s:block/bancada_artesanal']))
+        ['cantaro_vazio', 'cantaro_com_agua'].each { jugName ->
+            def jugModel = new File(root, "assets/acentury1800s/models/item/${jugName}.json")
+            jugModel.parentFile.mkdirs()
+            jugModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:item/generated', textures: [layer0: 'minecraft:item/potion']]))
+        }
+        def benchLoot = new File(root, 'data/acentury1800s/loot_table/blocks/bancada_artesanal.json')
+        benchLoot.parentFile.mkdirs()
+        benchLoot.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([type: 'minecraft:block', pools: [[rolls: 1.0, entries: [[type: 'minecraft:item', name: 'acentury1800s:bancada_artesanal']]]]]))
+
         names.each { name ->
             def blockstate = new File(root, "assets/acentury1800s/blockstates/${name}.json")
             blockstate.parentFile.mkdirs()
