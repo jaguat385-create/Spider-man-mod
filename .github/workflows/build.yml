@@ -23,10 +23,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y ffmpeg
           mkdir -p src/main/resources/assets/fnaf_items/sounds
-          ffmpeg -y -i alavanca.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/alavanca.ogg
-          ffmpeg -y -i porta.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/porta.ogg
-          ffmpeg -y -i lanterna.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/lanterna.ogg
-          cp mod_icon.png src/main/resources/icon.png
+          ffmpeg -y -i "FNAF Items/alavanca.mp3" -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/alavanca.ogg
+          ffmpeg -y -i "FNAF Items/porta.mp3" -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/porta.ogg
+          ffmpeg -y -i "FNAF Items/lanterna.mp3" -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/lanterna.ogg
+          cp "FNAF Items/mod_icon.png" src/main/resources/icon.png
       - name: Convert Blockbench mesh models and animations
         run: python3 tools/convert_blockbench_meshes.py
       - name: Build Fabric mod

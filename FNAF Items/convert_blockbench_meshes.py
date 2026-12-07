@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Convert Blockbench Bedrock mesh projects into runtime mesh data for the Fabric renderer."""
+"""Convert Blockbench Bedrock mesh projects stored in FNAF Items/ into runtime assets."""
 import base64
 import json
 from pathlib import Path
 
 ROOT = Path(".")
+SOURCE = ROOT / "FNAF Items"
 OUT = ROOT / "src/main/resources/assets/fnaf_items"
 MESH = OUT / "meshes"
 TEX = OUT / "textures/mesh"
@@ -22,8 +23,7 @@ def decode_texture(source, target):
     if not source or not source.startswith("data:image/"):
         raise ValueError(f"Texture source is not an embedded image: {target}")
     header, payload = source.split(",", 1)
-    data = base64.b64decode(payload)
-    target.write_bytes(data)
+    target.write_bytes(base64.b64decode(payload))
 
 GEO_MODELS = {
     "Alavanca": ("alavanca", "Alavanca.geo.json"),
@@ -32,10 +32,8 @@ GEO_MODELS = {
 }
 
 for source_name, (output_name, geo_filename) in GEO_MODELS.items():
-    # Textures remain sourced from the original Blockbench projects. Geometry,
-    # pivots, bone names, positions and UVs come from the user-approved geo.json.
-    source_path = ROOT / f"{source_name}.bbmodel"
-    geo_path = ROOT / "geo_models" / geo_filename
+    source_path = SOURCE / f"{source_name}.bbmodel"
+    geo_path = SOURCE / geo_filename
     if not source_path.exists():
         raise FileNotFoundError(source_path)
     if not geo_path.exists():
@@ -83,7 +81,7 @@ for source_name, (output_name, geo_filename) in GEO_MODELS.items():
 
         vertices = {}
         faces = []
-        for poly_index, poly in enumerate(poly_mesh.get("polys", [])):
+        for poly in poly_mesh.get("polys", []):
             face_vertices = []
             face_uv = {}
             for corner in poly:
@@ -97,14 +95,10 @@ for source_name, (output_name, geo_filename) in GEO_MODELS.items():
                 if normals and not 0 <= normal_index < len(normals):
                     raise ValueError(f"Invalid normal index in {geo_path}, bone {bone.get('name')}")
 
-                # Duplicate a position when a seam uses a different UV index.
                 vertex_id = f"v{position_index}_uv{uv_index}"
                 vertices[vertex_id] = positions[position_index]
                 uv = uvs[uv_index]
                 if normalized_uvs:
-                    # Bedrock normalized UVs are relative to the geo description's
-                    # texture dimensions, which can differ from the embedded PNG.
-                    # Keep those source pixels so the runtime divides by the real PNG size.
                     pixel_u = float(uv[0]) * geo_width
                     pixel_v = float(uv[1]) * geo_height
                 else:
@@ -143,15 +137,12 @@ for source_name, (output_name, geo_filename) in GEO_MODELS.items():
     )
 
 for name in ("Alavanca", "Porta"):
-    animation_path = ROOT / f"{name}.animation.json"
+    animation_path = SOURCE / f"{name}.animation.json"
     if animation_path.exists():
         target = ANIM / f"{name.lower()}.json"
         target.write_text(animation_path.read_text(encoding="utf-8"), encoding="utf-8")
 
 
-# Collision boxes are metadata only: never include them in the rendered mesh.
-# The lever keeps its dedicated Blockbench bounding_box. The door collision is
-# generated from the actual movable "Porta" bone mesh, not the four frame helpers.
 def minecraft_box(element):
     start = element.get("from")
     end = element.get("to")
@@ -172,14 +163,13 @@ def minecraft_bone_box(geo_path, bone_name):
     positions = bone["poly_mesh"]["positions"]
     mins = [min(float(point[i]) for point in positions) for i in range(3)]
     maxs = [max(float(point[i]) for point in positions) for i in range(3)]
-    # This is the exact same model-to-block transform used by FnafMeshBlockRenderer.
     xs = sorted((0.5 + mins[0] / 16.0, 0.5 + maxs[0] / 16.0))
     ys = sorted((mins[1] / 16.0, maxs[1] / 16.0))
     zs = sorted((0.5 - mins[2] / 16.0, 0.5 - maxs[2] / 16.0))
     return [xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]]
 
 
-lever_project = json.loads((ROOT / "Alavanca.bbmodel").read_text(encoding="utf-8"))
+lever_project = json.loads((SOURCE / "Alavanca.bbmodel").read_text(encoding="utf-8"))
 lever_boxes = [
     minecraft_box(element)
     for element in lever_project.get("elements", [])
@@ -190,7 +180,7 @@ if not lever_boxes:
 
 hitboxes = {
     "ALAVANCA": lever_boxes,
-    "PORTA": [minecraft_bone_box(ROOT / "geo_models" / "Porta.geo.json", "Porta")],
+    "PORTA": [minecraft_bone_box(SOURCE / "Porta.geo.json", "Porta")],
 }
 
 java_lines = [
