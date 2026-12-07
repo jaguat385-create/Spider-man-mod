@@ -1,5 +1,6 @@
 package com.acentury1800s.item;
 
+import com.acentury1800s.registry.ModBlocks;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -19,7 +20,11 @@ public final class EffectDrinkItem extends Item {
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity entity) {
         ItemStack result = super.finishUsingItem(stack, level, entity);
         if (entity instanceof Player player && !level.isClientSide) {
-            player.addEffect(new MobEffectInstance(effect, 20 * 45, 0));
+            if (effect != null) player.addEffect(new MobEffectInstance(effect, 20 * 45, 0));
+            if (!player.getAbilities().instabuild) {
+                ItemStack emptyJug = new ItemStack(ModBlocks.CANTARO_VAZIO.get());
+                if (!player.getInventory().add(emptyJug)) player.drop(emptyJug, false);
+            }
         }
         return result;
     }

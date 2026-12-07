@@ -65,7 +65,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Item, Item> CANTARO_COM_AGUA_NASCENTE = ITEMS.register("cantaro_com_agua_nascente",
             () -> new Item(new Item.Properties().stacksTo(1)));
     public static final DeferredHolder<Item, Item> CANTARO_COM_AGUA_FILTRADA = ITEMS.register("cantaro_com_agua_filtrada",
-            () -> new Item(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible().build())));
+            () -> new EffectDrinkItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible().build()), null));
     public static final DeferredHolder<Block, Block> FILTRO_BARRO = BLOCKS.register("filtro_barro",
             () -> new ClayFilterBlock(BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.GRAVEL)));
     public static final DeferredHolder<Item, Item> FILTRO_BARRO_ITEM = blockItem("filtro_barro", FILTRO_BARRO);

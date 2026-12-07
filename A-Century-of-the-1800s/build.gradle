@@ -98,18 +98,44 @@ tasks.register('generateCaatingaAssets') {
         def langFile = new File(root, 'assets/acentury1800s/lang/pt_br.json')
         langFile.parentFile.mkdirs()
         langFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(lang))
-        def benchStates = [
-            'has_soil=false,clay_ready=false': 'bancada_artesanal',
-            'has_soil=true,clay_ready=false': 'bancada_com_terra',
-            'has_soil=true,clay_ready=true': 'bancada_com_barro'
-        ]
+        def benchStates = [:]
+        [false, true].each { soil ->
+            [false, true].each { clay ->
+                [false, true].each { cactus ->
+                    [false, true].each { brokenFilter ->
+                        def modelName = brokenFilter ? 'bancada_com_filtro_quebrado' :
+                                cactus ? 'bancada_com_cacto' : clay ? 'bancada_com_barro' :
+                                soil ? 'bancada_com_terra' : 'bancada_artesanal'
+                        benchStates["has_soil=${soil},clay_ready=${clay},has_cactus=${cactus},has_broken_filter=${brokenFilter}"] = modelName
+                    }
+                }
+            }
+        }
         def benchStateFile = new File(root, 'assets/acentury1800s/blockstates/bancada_artesanal.json')
         benchStateFile.parentFile.mkdirs()
         benchStateFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([variants: benchStates.collectEntries { key, model -> [(key): [model: "acentury1800s:block/${model}"]] }]))
-        ['bancada_artesanal', 'bancada_com_terra', 'bancada_com_barro'].each { modelName ->
+        def benchElements = [
+            [from:[0,10,0], to:[16,13,16], faces:[down:[texture:'#wood'],up:[texture:'#wood'],north:[texture:'#wood'],south:[texture:'#wood'],west:[texture:'#wood'],east:[texture:'#wood']]],
+            [from:[1,0,1], to:[4,10,4], faces:[down:[texture:'#wood'],up:[texture:'#wood'],north:[texture:'#wood'],south:[texture:'#wood'],west:[texture:'#wood'],east:[texture:'#wood']]],
+            [from:[12,0,1], to:[15,10,4], faces:[down:[texture:'#wood'],up:[texture:'#wood'],north:[texture:'#wood'],south:[texture:'#wood'],west:[texture:'#wood'],east:[texture:'#wood']]],
+            [from:[1,0,12], to:[4,10,15], faces:[down:[texture:'#wood'],up:[texture:'#wood'],north:[texture:'#wood'],south:[texture:'#wood'],west:[texture:'#wood'],east:[texture:'#wood']]],
+            [from:[12,0,12], to:[15,10,15], faces:[down:[texture:'#wood'],up:[texture:'#wood'],north:[texture:'#wood'],south:[texture:'#wood'],west:[texture:'#wood'],east:[texture:'#wood']]]
+        ]
+        def cubeElement = { from, to, texture ->
+            [from:from, to:to, faces:[down:[texture:texture],up:[texture:texture],north:[texture:texture],south:[texture:texture],west:[texture:texture],east:[texture:texture]]]
+        }
+        def benchModels = [
+            bancada_artesanal: [],
+            bancada_com_terra: [cubeElement([3,13,3],[13,14,13],'#soil')],
+            bancada_com_barro: [cubeElement([3,13,3],[13,14,13],'#clay')],
+            bancada_com_cacto: [cubeElement([6,13,6],[10,16,10],'#cactus'), cubeElement([3,14,6],[13,15,10],'#cactus')],
+            bancada_com_filtro_quebrado: [cubeElement([5,13,5],[11,16,11],'#filter')]
+        ]
+        benchModels.each { modelName, overlays ->
             def modelFile = new File(root, "assets/acentury1800s/models/block/${modelName}.json")
             modelFile.parentFile.mkdirs()
-            modelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:block/cube_all', textures: [all: 'acentury1800s:block/madeira']]))
+            def model = [textures:[wood:'acentury1800s:block/madeira',soil:'acentury1800s:block/terra_seca',clay:'acentury1800s:block/barro',cactus:'acentury1800s:block/mandacaru',filter:'acentury1800s:item/filtro_barro'], elements:benchElements + overlays]
+            modelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(model))
         }
         def benchItemModel = new File(root, 'assets/acentury1800s/models/item/bancada_artesanal.json')
         benchItemModel.parentFile.mkdirs()
