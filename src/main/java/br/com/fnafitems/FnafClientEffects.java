@@ -75,6 +75,18 @@ public final class FnafClientEffects implements ClientModInitializer {
             mc.level.setBlock(pos, light, 3);
             nextLights.add(pos.immutable());
         }
+
+        // Ao atingir uma parede próxima, posiciona uma fonte de luz nível 15
+        // no espaço livre imediatamente antes da superfície atingida.
+        // Assim a parede recebe iluminação máxima mesmo a menos de 5 blocos.
+        if (hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK) {
+            BlockPos wallLightPos = BlockPos.containing(hit.getLocation().subtract(direction.scale(0.05)));
+            if (mc.level.getBlockState(wallLightPos).isAir()) {
+                BlockState wallLight = Blocks.LIGHT.defaultBlockState().setValue(LightBlock.LEVEL, 15);
+                mc.level.setBlock(wallLightPos, wallLight, 3);
+                nextLights.add(wallLightPos.immutable());
+            }
+        }
         for (BlockPos old : ACTIVE_LIGHTS) {
             if (!nextLights.contains(old) && mc.level.getBlockState(old).is(Blocks.LIGHT)) {
                 mc.level.setBlock(old, Blocks.AIR.defaultBlockState(), 3);
