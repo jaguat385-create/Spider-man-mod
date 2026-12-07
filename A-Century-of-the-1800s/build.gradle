@@ -86,8 +86,15 @@ tasks.register('generateCaatingaAssets') {
             'itemGroup.acentury1800s.natureza': 'Natureza da Caatinga',
             'block.acentury1800s.bancada_artesanal': 'Bancada Artesanal',
             'item.acentury1800s.cantaro_vazio': 'Cântaro Vazio',
-            'item.acentury1800s.cantaro_com_agua': 'Cântaro com Água'
-        ]
+            'item.acentury1800s.cantaro_com_agua': 'Cântaro com Água',
+
+            'block.acentury1800s.filtro_barro': 'Filtro de Barro',
+            'block.acentury1800s.nascente': 'Nascente',
+            'item.acentury1800s.cantaro_com_agua_nascente': 'Cântaro com Água de Nascente',
+            'item.acentury1800s.cantaro_com_agua_filtrada': 'Cântaro com Água Filtrada',
+            'item.acentury1800s.filtro_barro_quebrado': 'Filtro de Barro Quebrado',
+            'effect.acentury1800s.asia': 'Ásia'
+                ]
         def langFile = new File(root, 'assets/acentury1800s/lang/pt_br.json')
         langFile.parentFile.mkdirs()
         langFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(lang))
@@ -107,11 +114,36 @@ tasks.register('generateCaatingaAssets') {
         def benchItemModel = new File(root, 'assets/acentury1800s/models/item/bancada_artesanal.json')
         benchItemModel.parentFile.mkdirs()
         benchItemModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'acentury1800s:block/bancada_artesanal']))
-        ['cantaro_vazio', 'cantaro_com_agua'].each { jugName ->
-            def jugModel = new File(root, "assets/acentury1800s/models/item/${jugName}.json")
-            jugModel.parentFile.mkdirs()
-            jugModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:item/generated', textures: [layer0: 'minecraft:item/potion']]))
+        ['cantaro_vazio', 'cantaro_com_agua', 'cantaro_com_agua_nascente', 'cantaro_com_agua_filtrada', 'filtro_barro_quebrado'].each { itemName ->
+            def itemModel = new File(root, "assets/acentury1800s/models/item/${itemName}.json")
+            itemModel.parentFile.mkdirs()
+            def textureName = itemName.startsWith('filtro') ? 'filtro_barro' : 'cantaro'
+            itemModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:item/generated', textures: [layer0: "acentury1800s:item/${textureName}"]]))
         }
+        def jugTexture = new File(root, 'assets/acentury1800s/textures/item/cantaro.png')
+        jugTexture.parentFile.mkdirs()
+        jugTexture.bytes = Base64.decoder.decode('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAPUlEQVR4nGNgGGjAiMxZnmn1X1pJBq+Gp/eeMEROPwbXx4JNASkAwwBiXIAMmEiyDgsYNWBYGDDwKZFiAAAa4BJwV6ey5gAAAABJRU5ErkJggg==')
+        def filterTexture = new File(root, 'assets/acentury1800s/textures/item/filtro_barro.png')
+        filterTexture.parentFile.mkdirs()
+        filterTexture.bytes = Base64.decoder.decode('iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAQklEQVR4nGNgGGjACGO0+Gj/J0VjzZarjAwMDAwsyIIm+tJEaT5z8SmczUSKrdjAqAGjBjAwoKVE5BQ2MC4gJy8AAD/+DKTchbSNAAAAAElFTkSuQmCC')
+        def filterState = new File(root, 'assets/acentury1800s/blockstates/filtro_barro.json')
+        filterState.parentFile.mkdirs()
+        filterState.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([variants: ['': [model: 'acentury1800s:block/filtro_barro']]]))
+        def filterModel = new File(root, 'assets/acentury1800s/models/block/filtro_barro.json')
+        filterModel.parentFile.mkdirs()
+        filterModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:block/cube_all', textures: [all: 'acentury1800s:item/filtro_barro']]))
+        def filterItemModel = new File(root, 'assets/acentury1800s/models/item/filtro_barro.json')
+        filterItemModel.parentFile.mkdirs()
+        filterItemModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'acentury1800s:block/filtro_barro']))
+        def springState = new File(root, 'assets/acentury1800s/blockstates/nascente.json')
+        springState.parentFile.mkdirs()
+        springState.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([variants: ['': [model: 'minecraft:block/water']]]))
+        def filterLoot = new File(root, 'data/acentury1800s/loot_table/blocks/filtro_barro.json')
+        filterLoot.parentFile.mkdirs()
+        filterLoot.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([type: 'minecraft:block', pools: [[rolls: 1.0, entries: [[type: 'minecraft:item', name: 'acentury1800s:filtro_barro']]]]]))
+        def springLoot = new File(root, 'data/acentury1800s/loot_table/blocks/nascente.json')
+        springLoot.parentFile.mkdirs()
+        springLoot.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([type: 'minecraft:block', pools: [[rolls: 1.0, entries: [[type: 'minecraft:item', name: 'acentury1800s:nascente']]]]]))
         def benchLoot = new File(root, 'data/acentury1800s/loot_table/blocks/bancada_artesanal.json')
         benchLoot.parentFile.mkdirs()
         benchLoot.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([type: 'minecraft:block', pools: [[rolls: 1.0, entries: [[type: 'minecraft:item', name: 'acentury1800s:bancada_artesanal']]]]]))

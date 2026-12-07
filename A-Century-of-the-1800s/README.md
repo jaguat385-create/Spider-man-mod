@@ -31,3 +31,16 @@ O projeto fica isolado nesta pasta e possui compilação própria pelo workflow 
 
 ## Bancada artesanal
 A bancada artesanal não abre uma interface. O jogador coloca um bloco de Terra Seca na bancada e usa um Cântaro com Água para preparar barro. O barro pronto pode ser recolhido diretamente. O cântaro com água é consumido no processo e devolve um Cântaro Vazio. Os blocos Mandacaru e Xique-xique foram adicionados como cactos sólidos da Caatinga.
+
+
+## Água, filtro e produção artesanal
+- Mandacaru e xique-xique são blocos que machucam ao contato.
+- Para extrair água, coloque um dos cactos na bancada artesanal, mantenha uma fonte de calor próxima (fogo, lava ou fogueira acesa) e use um cântaro vazio.
+- A água de cacto é imprópria e aplica o efeito negativo **Ásia** por 45 segundos.
+- O filtro de barro transforma o cântaro com água de cacto em cântaro com água filtrada, que pode ser consumida sem o efeito.
+- A nascente enche cântaros vazios com água de nascente. Essa água é usada para reparar o filtro.
+- Para reparar, coloque o filtro quebrado na bancada e use um cântaro com água de nascente. São consumidos exatamente 5 blocos de barro.
+- O filtro é um bloco sujeito à gravidade; se cair e atingir o chão, quebra e deixa um filtro quebrado.
+- A bancada não abre interface: terra seca + cântaro com água produz barro; cacto + cântaro vazio + calor produz água de cacto; filtro quebrado + água de nascente + 5 barros repara o filtro.
+
+**Limitação desta etapa:** a lógica de nascente já está implementada, mas sua geração natural rara e a geração de barro natural perto de rios/lagoas ainda precisam da etapa de worldgen da Caatinga.

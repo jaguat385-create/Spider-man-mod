@@ -2,6 +2,9 @@ package com.acentury1800s.registry;
 
 import com.acentury1800s.ACentury1800s;
 import com.acentury1800s.block.ArtisanalWorkbenchBlock;
+import com.acentury1800s.block.ClayFilterBlock;
+import com.acentury1800s.block.SpringWaterBlock;
+import com.acentury1800s.item.EffectDrinkItem;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
@@ -10,10 +13,11 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
+import net.minecraft.world.effect.MobEffects;
 import com.acentury1800s.block.HarmfulCactusBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import com.acentury1800s.effect.ModEffects;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -40,7 +44,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> MANDACARU = BLOCKS.register("mandacaru",
             () -> new HarmfulCactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
     public static final DeferredHolder<Block, Block> XIQUE_XIQUE = BLOCKS.register("xique_xique",
-            () -> new CactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
+            () -> new HarmfulCactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
 
     public static final DeferredHolder<Item, Item> BARRO_ITEM = blockItem("barro", BARRO);
     public static final DeferredHolder<Item, Item> MADEIRA_ITEM = blockItem("madeira", MADEIRA);
@@ -57,7 +61,18 @@ public final class ModBlocks {
     public static final DeferredHolder<Item, Item> CANTARO_VAZIO = ITEMS.register("cantaro_vazio",
             () -> new Item(new Item.Properties().stacksTo(16)));
     public static final DeferredHolder<Item, Item> CANTARO_COM_AGUA = ITEMS.register("cantaro_com_agua",
+            () -> new EffectDrinkItem(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible().build()), ModEffects.ASIA));
+    public static final DeferredHolder<Item, Item> CANTARO_COM_AGUA_NASCENTE = ITEMS.register("cantaro_com_agua_nascente",
             () -> new Item(new Item.Properties().stacksTo(1)));
+    public static final DeferredHolder<Item, Item> CANTARO_COM_AGUA_FILTRADA = ITEMS.register("cantaro_com_agua_filtrada",
+            () -> new Item(new Item.Properties().stacksTo(1).food(new net.minecraft.world.food.FoodProperties.Builder().nutrition(0).saturationModifier(0).alwaysEdible().build())));
+    public static final DeferredHolder<Block, Block> FILTRO_BARRO = BLOCKS.register("filtro_barro",
+            () -> new ClayFilterBlock(BlockBehaviour.Properties.of().strength(0.8F).sound(SoundType.GRAVEL)));
+    public static final DeferredHolder<Item, Item> FILTRO_BARRO_ITEM = blockItem("filtro_barro", FILTRO_BARRO);
+    public static final DeferredHolder<Block, Block> NASCENTE = BLOCKS.register("nascente",
+            () -> new SpringWaterBlock(BlockBehaviour.Properties.of().strength(100.0F).noLootTable().noCollission().noOcclusion()));
+    public static final DeferredHolder<Item, Item> FILTRO_BARRO_QUEBRADO = ITEMS.register("filtro_barro_quebrado",
+            () -> new Item(new Item.Properties()));
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> CAATINGA_TAB = TABS.register("caatinga",
             () -> CreativeModeTab.builder()
@@ -73,6 +88,7 @@ public final class ModBlocks {
                         output.accept(BANCADA_ARTESANAL_ITEM.get());
                         output.accept(CANTARO_VAZIO.get());
                         output.accept(CANTARO_COM_AGUA.get());
+                        output.accept(FILTRO_BARRO_ITEM.get());
                     }).build());
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> NATUREZA_TAB = TABS.register("natureza_caatinga",

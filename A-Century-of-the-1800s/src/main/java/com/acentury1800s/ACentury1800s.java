@@ -1,6 +1,7 @@
 package com.acentury1800s;
 
 import com.acentury1800s.registry.ModBlocks;
+import com.acentury1800s.effect.ModEffects;
 import com.mojang.logging.LogUtils;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.bus.api.IEventBus;
@@ -12,6 +13,7 @@ public final class ACentury1800s {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public ACentury1800s(IEventBus modBus) {
+        ModEffects.EFFECTS.register(modBus);
         ModBlocks.BLOCKS.register(modBus);
         ModBlocks.ITEMS.register(modBus);
         ModBlocks.TABS.register(modBus);
