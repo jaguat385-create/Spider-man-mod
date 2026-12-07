@@ -43,4 +43,4 @@ A bancada artesanal não abre uma interface. O jogador coloca um bloco de Terra 
 - O filtro é um bloco sujeito à gravidade; se cair e atingir o chão, quebra e deixa um filtro quebrado.
 - A bancada não abre interface: terra seca + cântaro com água produz barro; cacto + cântaro vazio + calor produz água de cacto; filtro quebrado + água de nascente + 5 barros repara o filtro.
 
-**Limitação desta etapa:** a lógica de nascente já está implementada, mas sua geração natural rara e a geração de barro natural perto de rios/lagoas ainda precisam da etapa de worldgen da Caatinga.
+A geração natural de barro agora procura margens de água, e nascentes aparecem raramente perto de rios e lagoas no Overworld. A distribuição ainda será refinada quando o bioma/mundo personalizado do Sertão Baiano for implementado.
