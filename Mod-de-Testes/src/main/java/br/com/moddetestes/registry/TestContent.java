@@ -1,6 +1,7 @@
 package br.com.moddetestes.registry;
 
 import br.com.moddetestes.ModDeTestes;
+import br.com.moddetestes.block.FiltroBarroBlock;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
@@ -20,11 +21,18 @@ public final class TestContent {
             "bloco_sem_colisao",
             () -> new Block(BlockBehaviour.Properties.of().strength(0.5F).noCollission())
     );
+    public static final DeferredHolder<Block, Block> FILTRO_BARRO = BLOCKS.register(
+            "filtro_barro",
+            () -> new FiltroBarroBlock(BlockBehaviour.Properties.of().strength(1.5F).noOcclusion())
+    );
     public static final DeferredHolder<Item, Item> BLOCO_TESTE_ITEM = ITEMS.register(
             "bloco_teste", () -> new BlockItem(BLOCO_TESTE.get(), new Item.Properties())
     );
     public static final DeferredHolder<Item, Item> BLOCO_SEM_COLISAO_ITEM = ITEMS.register(
             "bloco_sem_colisao", () -> new BlockItem(BLOCO_SEM_COLISAO.get(), new Item.Properties())
+    );
+    public static final DeferredHolder<Item, Item> FILTRO_BARRO_ITEM = ITEMS.register(
+            "filtro_barro", () -> new BlockItem(FILTRO_BARRO.get(), new Item.Properties())
     );
     public static final DeferredHolder<Item, Item> ITEM_TESTE = ITEMS.register(
             "item_teste", () -> new Item(new Item.Properties())

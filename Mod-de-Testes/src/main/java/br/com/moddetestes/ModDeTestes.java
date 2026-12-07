@@ -23,6 +23,7 @@ public final class ModDeTestes {
             event.accept(TestContent.ITEM_TESTE.get());
             event.accept(TestContent.BALDE_VAZIO_TESTE.get());
             event.accept(TestContent.BALDE_COM_AGUA_TESTE.get());
+            event.accept(TestContent.FILTRO_BARRO_ITEM.get());
         }
     }
 }
