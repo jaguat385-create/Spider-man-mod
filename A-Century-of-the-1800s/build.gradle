@@ -69,9 +69,10 @@ tasks.register('generateCaatingaAssets') {
             folhas: 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAACHUlEQVR4nGWTwWsaURDGf5HFjYY1u+VFNJASqXspGBCqNw9pbl77R/Q/9BZyyM0UhO5xFwwGYtBH38bF1SdCekh3mrRzeTDMN/PN98076H779ALQ79aJH54Jz45ZZlvS1AIQnh3/lzfa0mrXAHCydM/V5SnjyYIs3VOE0ZZAuYxG9/QGDcaTBQCBcqVmmqwoeb7DMtvS79axmx1xZJglaylSzaoA9TwHkOmBcnH0PJdE2Akw2pKle5nUatdIU0t4dozRr/TjyKCaVfQ8pwSQplb2DJQrTIy2TJMVvu+yzLbCKuwE6HnOcHhOya2UMdqKSEW4lbLQLgQNlEugXOLIEHYCrm8ecexmR6HDNFnR79ZFxIIqwM8fv7CbHapZJewEAHi+88qgAOl5zniyeGdTq10jjgwf20fSbJasiSNDv1vH8XyH0egegOHwXLQoHDjxDlHNKnFkZDW72Ym1DkBv0ODEOxTPAa5vHvF8R163Uubq8pT44Rk44sQ7JFWWg6/fP7+8PR49z8Wif2+hyPUGDe5unwAoFXbFkZG934IKwfrdOr1BQ9YqakqqWSVL9/QGDabJSuwrwLNkTaD+3kG/W2eZbaWxEyhX/kCrXftD7UjUvro85frmkRlr7Gb37k4uvnzAMdri+Q7w+jkAfN+VaePJQoDFVIA4MqSppaTn+bu7V80qd7dPGG1ZZlta7RphJ8CtlIkjI82Hw3MAfgP/ph69ClmagwAAAABJRU5ErkJggg==',
             pedra: 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABxklEQVR4nF2TvYrjQBCEvzPKjJFkFAoZ9AcKHAmszTfZh7k3uOQey4lze8HRBgbLMlgoHDwSxvFdoO1G3kkGRuqq6urqX3///P5XNy1B4CPHdxcA2OGBMZYsiQCom5ZNueZ66wAwxjLzPVeLzpdOC+3wUMC6aRGS7W7/QjKTBzs8yNNQQYyxGGMJAp8sibj3T86XjqU3x3cXCujkaagFWRKRp6EWxqvx2+fxi6U3f1F0759kSYQDcL50CJBIi1chn8cvLcqSSNsSBXZ44BhjqcqCw/EEwNKbc++fGGMB1DTfczkcT1Rlge+5BIGPMXZUUDetStyUa2w/qC/ikQBOVfjuAicI/BdTrrcOYyz3/klVFlRlwc8xT9XOREGWRMoiP4vsTbkmXoUI2dKb8/H+No6RHydejVP4eH/D9gN5GrLd7bH9QLwKqZt2bOW7zReALInUeTEOUOOut07VCZAjs572KdHd7vZUZaGAMtosiRTcEcZNuVYlsgNTYMmHgMMYMCdLIg7HkzIAGtmpdLllQpIXx/dcDdL50lGVBUtvrsmbbuB0M0XpzPYDddOSpyF5GmpQ5N6Ua7a7PfEqHEP2/V43Lb674D/ZFxg2a60Z/QAAAABJRU5ErkJggg==',
             terra_seca: 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB6UlEQVR4nFWTvY6yQBSGnyUkJERlmGhnVJTSxMJYWWzj/ezl7M1suxWxMKHEFY0dhgElJCQk+xXLjH6nYs7AOe8fb58f77/H653NckReNORFjapaFuMBAHlRAxDOfKI4YzEemJ4ULnYwHQIQxRl+z0YKFylACgfP6wM3gumQ/eGCrvVqwun817dP5xtSOEgxMoM0Gv389f3DYjwgnDkkqQJuHK93pHCwADyv38Fv2G3n3bnuKDQsxgOkcMiLBilcNGUASwqn4+OQFzVl+aAsH0jh4vfs/3QIpkPyoma3nZuFVhRn7A8XojhjvZqYrZqrFA6qaoniDABVtZTlg7yokcLB1lAA9ocLUrgGkRbK7ykjnN+zyYuGcOaTpOpPAw1HCpdXV/SQcOZzOt8MleP1bqy1XjlqDaRw2G3nBrZGpKoWgM1yRBRnRHGGlRcNqmo5Xu+sV5POJjidb2yWI6M+YHKi3/F7NraemKSKsnwQznyz0fP66JwkqTJ3f1U/bdSi6Dy8igqQpMqgS1LVhch9aqCzoLflRYPn9Y0j2jp91tSSVPH2+fH++0yZY7YnqTIf6Aqmwy4DT5RWMB2SpMo4EcWZEUnbFUyHSOGYwL32rLJ8oKrWWLQYD1BVSzjzzT/w9f2Ddus1ZAD/ADOFMoq7Nk2UAAAAAElFTkSuQmCC',
-            terra_rachada: 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB8UlEQVR4nI2SP4viQBjGf4ockYNIYKKdIYUB2WULwcZmG4lwjdi5bG+3H2M/gZ29YHWL5QaLq2w8LORAiIUkV2kGgsKhXOMVYQa1ureamfedef7Mk3t5fri0mxWEZaBqvtzT7dQYjle8vT4BMByvAOj7DpMgot2sEG6P5N9en24uy/SM55okyYF2swLA9HPDdVVFUa9zL88PF/Xy6CMbfHRKtBpl5ss9rUYZ2y6RJAdker4Bs+0SBYUi07NutBplzUSmZ+bLPZ5rIiyD+XKvZ6afG/IAwjJuXr4+C7dHWo0ywjKw7YxZLE/YdolYnshN379dACZBxPHPXwAGvZpGBZgtdlRFkVie6PuOZissI2OgPLg2MpYn6l72O33fwXNNPXPNuHBvDMD3H78BeB/95L4GvRqTINJMCuH2qGn+T40+Nphfv+h9wXNN6l7lRqvSXvcqJMmBSRABaI+qoohtl5gEEXlhGSTJAWEZOiDCMpgtdgzHK2R6pu87OlTATdDyytFJENHt1Oh2Mo0qwsIyNANVwjKQ6TmLsjq8/oW+77AOd/R9RwdHeQVZAhWTwn1jHe70cObNXjv+KzoAkCQHwu2RWJ7Iq5Spxmyxw3NNWo0y63BHLE8aYNCr8ehk5qlQ5ZV+peteq0JXfc81aTcr2vB/xmrsoDRer6EAAAAASUVORK5CYII='
+            terra_rachada: 'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAB8UlEQVR4nI2SP4viQBjGf4ockYNIYKKdIYUB2WULwcZmG4lwjdi5bG+3H2M/gZ29YHWL5QaLq2w8LORAiIUkV2kGgsKhXOMVYQa1ureamfedef7Mk3t5fri0mxWEZaBqvtzT7dQYjle8vT4BMByvAOj7DpMgot2sEG6P5N9en24uy/SM55okyYF2swLA9HPDdVVFUa9zL88PF/Xy6CMbfHRKtBpl5ss9rUYZ2y6RJAdker4Bs+0SBYUi07NutBplzUSmZ+bLPZ5rIiyD+XKvZ6afG/IAwjJuXr4+C7dHWo0ywjKw7YxZLE/YdolYnshN379dACZBxPHPXwAGvZpGBZgtdlRFkVie6PuOZissI2OgPLg2MpYn6l72O33fwXNNPXPNuHBvDMD3H78BeB/95L4GvRqTINJMCuH2qGn+T40+Nphfv+h9wXNN6l7lRqvSXvcqJMmBSRABaI+qoohtl5gEEXlhGSTJAWEZOiDCMpgtdgzHK2R6pu87OlTATdDyytFJENHt1Oh2Mo0qwsIyNANVwjKQ6TmLsjq8/oW+77AOd/R9RwdHeQVZAhWTwn1jHe70cObNXjv+KzoAkCQHwu2RWJ7Iq5Spxmyxw3NNWo0y63BHLE8aYNCr8ehk5qlQ5ZV+peteq0JXfc81aTcr2vB/xmrsoDRer6EAAAAASUVORK5CYII=',
+            flor_cacto: '${textureB64}'
         ]
-        def names = ['barro', 'madeira', 'folhas', 'pedra', 'terra_seca', 'terra_rachada']
+        def names = ['barro', 'madeira', 'folhas', 'pedra', 'terra_seca', 'terra_rachada', 'flor_cacto']
         def lang = [
             'mod.acentury1800s.name': 'A Century of the 1800s',
             'block.acentury1800s.barro': 'Barro',
@@ -80,6 +81,7 @@ tasks.register('generateCaatingaAssets') {
             'block.acentury1800s.pedra': 'Pedra do Sertão',
             'block.acentury1800s.terra_seca': 'Terra Seca',
             'block.acentury1800s.terra_rachada': 'Terra Rachada',
+            'block.acentury1800s.flor_cacto': 'Flor de Cacto',
             'itemGroup.acentury1800s': 'A Century of the 1800s'
         ]
         def langFile = new File(root, 'assets/acentury1800s/lang/pt_br.json')
@@ -91,10 +93,13 @@ tasks.register('generateCaatingaAssets') {
             blockstate.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([variants: ['': [model: "acentury1800s:block/${name}"]]]))
             def blockModel = new File(root, "assets/acentury1800s/models/block/${name}.json")
             blockModel.parentFile.mkdirs()
-            blockModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: 'minecraft:block/cube_all', textures: [all: "acentury1800s:block/${name}"]]))
+            def isFlower = name == 'flor_cacto'
+            def blockModelData = isFlower ? [parent: 'minecraft:block/cross', textures: [cross: "acentury1800s:block/${name}"]] : [parent: 'minecraft:block/cube_all', textures: [all: "acentury1800s:block/${name}"]]
+            blockModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(blockModelData))
             def itemModel = new File(root, "assets/acentury1800s/models/item/${name}.json")
             itemModel.parentFile.mkdirs()
-            itemModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([parent: "acentury1800s:block/${name}"]))
+            def itemModelData = isFlower ? [parent: 'minecraft:item/generated', textures: [layer0: "acentury1800s:block/${name}"]] : [parent: "acentury1800s:block/${name}"]
+            itemModel.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(itemModelData))
             def texture = new File(root, "assets/acentury1800s/textures/block/${name}.png")
             texture.parentFile.mkdirs()
             texture.bytes = Base64.decoder.decode(assets[name])
