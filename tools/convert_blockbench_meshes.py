@@ -102,7 +102,11 @@ for source_name, (output_name, geo_filename) in GEO_MODELS.items():
                 vertices[vertex_id] = positions[position_index]
                 uv = uvs[uv_index]
                 if normalized_uvs:
-                    pixel_u, pixel_v = float(uv[0]) * output_width, float(uv[1]) * output_height
+                    # Bedrock normalized UVs are relative to the geo description's
+                    # texture dimensions, which can differ from the embedded PNG.
+                    # Keep those source pixels so the runtime divides by the real PNG size.
+                    pixel_u = float(uv[0]) * geo_width
+                    pixel_v = float(uv[1]) * geo_height
                 else:
                     pixel_u = float(uv[0]) * output_width / geo_width
                     pixel_v = float(uv[1]) * output_height / geo_height
@@ -146,31 +150,48 @@ for name in ("Alavanca", "Porta"):
 
 
 # Collision boxes are metadata only: never include them in the rendered mesh.
-# Generate Minecraft VoxelShapes from Blockbench bounding_box elements so the
-# collision always follows the model file without drawing these helper boxes.
+# The lever keeps its dedicated Blockbench bounding_box. The door collision is
+# generated from the actual movable "Porta" bone mesh, not the four frame helpers.
 def minecraft_box(element):
     start = element.get("from")
     end = element.get("to")
     if not start or not end:
         raise ValueError(f"Invalid bounding_box element in model: {element.get('name')}")
-    # Match FnafMeshBlockRenderer: X is centered at 0.5, Y starts at block
-    # origin, and Z is mirrored around 0.5.
     xs = sorted((0.5 + float(start[0]) / 16.0, 0.5 + float(end[0]) / 16.0))
     ys = sorted((float(start[1]) / 16.0, float(end[1]) / 16.0))
     zs = sorted((0.5 - float(start[2]) / 16.0, 0.5 - float(end[2]) / 16.0))
     return [xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]]
 
-hitboxes = {}
-for source_name, output_name in (("Alavanca", "ALAVANCA"), ("Porta", "PORTA")):
-    project = json.loads((ROOT / f"{source_name}.bbmodel").read_text(encoding="utf-8"))
-    boxes = [
-        minecraft_box(element)
-        for element in project.get("elements", [])
-        if element.get("type") == "bounding_box" or element.get("name") == "bounding_box"
-    ]
-    if not boxes:
-        raise ValueError(f"No bounding_box elements found in {source_name}.bbmodel")
-    hitboxes[output_name] = boxes
+
+def minecraft_bone_box(geo_path, bone_name):
+    bedrock = json.loads(geo_path.read_text(encoding="utf-8"))
+    geometry = bedrock["minecraft:geometry"][0]
+    bone = next((b for b in geometry.get("bones", []) if b.get("name") == bone_name), None)
+    if bone is None or not bone.get("poly_mesh", {}).get("positions"):
+        raise ValueError(f"Missing polygon mesh for collision bone {bone_name} in {geo_path}")
+    positions = bone["poly_mesh"]["positions"]
+    mins = [min(float(point[i]) for point in positions) for i in range(3)]
+    maxs = [max(float(point[i]) for point in positions) for i in range(3)]
+    # This is the exact same model-to-block transform used by FnafMeshBlockRenderer.
+    xs = sorted((0.5 + mins[0] / 16.0, 0.5 + maxs[0] / 16.0))
+    ys = sorted((mins[1] / 16.0, maxs[1] / 16.0))
+    zs = sorted((0.5 - mins[2] / 16.0, 0.5 - maxs[2] / 16.0))
+    return [xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]]
+
+
+lever_project = json.loads((ROOT / "Alavanca.bbmodel").read_text(encoding="utf-8"))
+lever_boxes = [
+    minecraft_box(element)
+    for element in lever_project.get("elements", [])
+    if element.get("type") == "bounding_box" or element.get("name") == "bounding_box"
+]
+if not lever_boxes:
+    raise ValueError("No bounding_box elements found in Alavanca.bbmodel")
+
+hitboxes = {
+    "ALAVANCA": lever_boxes,
+    "PORTA": [minecraft_bone_box(ROOT / "geo_models" / "Porta.geo.json", "Porta")],
+}
 
 java_lines = [
     "package br.com.fnafitems;",
@@ -178,7 +199,7 @@ java_lines = [
     "import net.minecraft.world.phys.shapes.Shapes;",
     "import net.minecraft.world.phys.shapes.VoxelShape;",
     "",
-    "/** Generated from Blockbench bounding_box elements. These boxes are collision-only metadata. */",
+    "/** Generated collision-only shapes: lever bounding_box and the movable door bone mesh. */",
     "public final class FnafModelHitboxes {",
     "    private FnafModelHitboxes() {}",
 ]
