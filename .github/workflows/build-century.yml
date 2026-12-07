@@ -1,15 +1,6 @@
 name: Build A Century of the 1800s
 
 on:
-  push:
-    branches: [ main ]
-    paths:
-      - 'A-Century-of-the-1800s/**'
-      - '.github/workflows/build-century.yml'
-  pull_request:
-    paths:
-      - 'A-Century-of-the-1800s/**'
-      - '.github/workflows/build-century.yml'
   workflow_dispatch:
 
 jobs:
