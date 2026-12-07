@@ -10,7 +10,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.FlowerBlock;
-import net.minecraft.world.level.block.CactusBlock;
+import com.acentury1800s.block.HarmfulCactusBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -38,7 +38,7 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, Block> FLOR_CACTO = BLOCKS.register("flor_cacto",
             () -> new FlowerBlock(MobEffects.SATURATION, 0, BlockBehaviour.Properties.of().noCollission().instabreak().sound(SoundType.GRASS)));
     public static final DeferredHolder<Block, Block> MANDACARU = BLOCKS.register("mandacaru",
-            () -> new CactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
+            () -> new HarmfulCactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
     public static final DeferredHolder<Block, Block> XIQUE_XIQUE = BLOCKS.register("xique_xique",
             () -> new CactusBlock(BlockBehaviour.Properties.of().strength(0.4F).randomTicks().sound(SoundType.WOOL)));
 
