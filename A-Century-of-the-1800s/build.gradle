@@ -100,6 +100,17 @@ tasks.register('generateCaatingaAssets') {
             def texture = new File(root, "assets/acentury1800s/textures/block/${name}.png")
             texture.parentFile.mkdirs()
             texture.bytes = Base64.decoder.decode(assets[name])
+
+            def lootTable = new File(root, "data/acentury1800s/loot_table/blocks/${name}.json")
+            lootTable.parentFile.mkdirs()
+            def lootTableData = [
+                type: 'minecraft:block',
+                pools: [[
+                    rolls: 1.0,
+                    entries: [[type: 'minecraft:item', name: "acentury1800s:${name}"]]
+                ]]
+            ]
+            lootTable.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(lootTableData))
         }
     }
 }
