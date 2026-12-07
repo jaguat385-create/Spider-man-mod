@@ -2,6 +2,9 @@ name: Build FNAF Items
 on:
   push:
     branches: [ main ]
+    paths:
+      - 'FNAF-Items/**'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 jobs:
   build:
@@ -16,6 +19,7 @@ jobs:
         with:
           gradle-version: '8.1.1'
       - name: Convert supplied MP3 sounds to Minecraft OGG
+        working-directory: FNAF-Items
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg
@@ -24,8 +28,9 @@ jobs:
           ffmpeg -y -i porta.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/porta.ogg
           ffmpeg -y -i lanterna.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/lanterna.ogg
       - name: Build mod
+        working-directory: FNAF-Items
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
         with:
           name: fnaf-items-forge-1.20.1
-          path: build/libs/*.jar
+          path: FNAF-Items/build/libs/*.jar
