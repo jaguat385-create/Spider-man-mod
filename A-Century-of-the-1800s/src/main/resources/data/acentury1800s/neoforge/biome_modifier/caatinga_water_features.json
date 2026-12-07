@@ -1,0 +1,9 @@
+{
+  "type": "neoforge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": [
+    "acentury1800s:river_clay",
+    "acentury1800s:spring_source"
+  ],
+  "step": "vegetal_decoration"
+}
