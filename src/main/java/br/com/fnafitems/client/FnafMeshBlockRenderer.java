@@ -100,7 +100,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
         String animation;
         if (model.equals("alavanca") && bone.equals("Alavanca")) {
             targetState = state.getValue(FnafItemsMod.POWERED);
-            animation = targetState ? "on" : "off";
+            animation = targetState ? "off" : "on";
         } else if (model.equals("porta") && bone.equals("Porta")) {
             targetState = state.getValue(FnafItemsMod.OPEN);
             animation = targetState ? "open" : "Closed";
