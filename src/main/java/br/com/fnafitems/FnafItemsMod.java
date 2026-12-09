@@ -126,10 +126,11 @@ public class FnafItemsMod implements ModInitializer {
             };
             for (double[] corner : corners) {
                 double x = corner[0], z = corner[1], rx, rz;
+                // Match the exact Y rotation used by the block-entity renderer.
                 switch (facing) {
-                    case WEST -> { rx = 1.0D - z; rz = x; }
+                    case WEST -> { rx = z; rz = 1.0D - x; }
                     case NORTH -> { rx = 1.0D - x; rz = 1.0D - z; }
-                    case EAST -> { rx = z; rz = 1.0D - x; }
+                    case EAST -> { rx = 1.0D - z; rz = x; }
                     default -> { rx = x; rz = z; }
                 }
                 minX = Math.min(minX, rx); maxX = Math.max(maxX, rx);
@@ -157,7 +158,7 @@ public class FnafItemsMod implements ModInitializer {
             return rotateShape(LEVER_SHAPE, state.getValue(FACING));
         }
         @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return LEVER_SHAPE;
+            return rotateShape(LEVER_SHAPE, state.getValue(FACING));
         }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
@@ -195,7 +196,7 @@ public class FnafItemsMod implements ModInitializer {
             return state.getValue(OPEN) ? Shapes.empty() : rotateShape(DOOR_LEAF_SHAPE, state.getValue(FACING));
         }
         @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
+            return state.getValue(OPEN) ? Shapes.empty() : rotateShape(DOOR_LEAF_SHAPE, state.getValue(FACING));
         }
         @Override public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
             if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
