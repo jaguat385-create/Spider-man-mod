@@ -180,6 +180,14 @@ for name, (texture_project, model_file) in SOURCES.items():
             SOURCE/model_file, texture_meta[0]['width'], texture_meta[0]['height']
         )
         bones = []
+        display = model.get('display', {})
+        if display:
+            item_model_dir = OUT/'models/item'
+            item_model_dir.mkdir(parents=True, exist_ok=True)
+            item_model = {'parent':'minecraft:builtin/entity', 'display':display}
+            (item_model_dir/'lanterna.json').write_text(
+                json.dumps(item_model, separators=(',',':')), encoding='utf-8'
+            )
     if not meshes:
         raise ValueError(f'No renderable cube geometry in {model_file}')
     output = {
