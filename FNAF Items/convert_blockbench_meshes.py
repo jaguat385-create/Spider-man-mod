@@ -30,11 +30,14 @@ def write_textures(project, name):
         # Use the project's UV resolution (e.g. 64x64 for a 128x128 PNG), otherwise
         # normalized UVs address only a fraction of the texture in the runtime renderer.
         resolution = project.get('resolution', {})
-        # UV coordinates are authored on the Blockbench UV canvas, which can
-        # differ from the embedded PNG's pixel dimensions (e.g. 32x32 UVs on
-        # 64x64 flashlight textures). The runtime divides UVs by these values.
-        texture_width = tex.get('uv_width', resolution.get('width', tex.get('width', 16)))
-        texture_height = tex.get('uv_height', resolution.get('height', tex.get('height', 16)))
+        if name == 'lanterna':
+            # The flashlight UV canvas is 32x32 even though its PNGs are 64x64.
+            # Runtime UV normalization must use the UV canvas dimensions.
+            texture_width = tex.get('uv_width', resolution.get('width', tex.get('width', 16)))
+            texture_height = tex.get('uv_height', resolution.get('height', tex.get('height', 16)))
+        else:
+            texture_width = resolution.get('width', tex.get('uv_width', tex.get('width', 16)))
+            texture_height = resolution.get('height', tex.get('uv_height', tex.get('height', 16)))
         meta.append({'file': target.name, 'width': texture_width, 'height': texture_height})
     if not meta:
         raise ValueError(f'No embedded texture found for {name}')
