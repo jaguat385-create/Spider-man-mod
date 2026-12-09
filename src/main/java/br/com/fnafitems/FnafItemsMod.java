@@ -2,6 +2,7 @@ package br.com.fnafitems;
 
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
@@ -31,6 +33,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.BlockGetter;
@@ -52,6 +55,7 @@ public class FnafItemsMod implements ModInitializer {
 
     public static final BooleanProperty POWERED = BooleanProperty.create("powered");
     public static final BooleanProperty OPEN = BooleanProperty.create("open");
+    public static final DirectionProperty FACING = DirectionProperty.create("facing", Direction.Plane.HORIZONTAL);
 
     public static Block ALAVANCA;
     public static Block PORTA;
@@ -114,9 +118,12 @@ public class FnafItemsMod implements ModInitializer {
     public static class SwitchBlock extends Block implements EntityBlock {
         public SwitchBlock(BlockBehaviour.Properties properties) {
             super(properties);
-            registerDefaultState(defaultBlockState().setValue(POWERED, false));
+            registerDefaultState(defaultBlockState().setValue(POWERED, false).setValue(FACING, Direction.NORTH));
         }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(POWERED); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(POWERED, FACING); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
         // Collision only: generated from the model's Blockbench bounding_box element.
@@ -149,9 +156,12 @@ public class FnafItemsMod implements ModInitializer {
     public static class DoorControlBlock extends Block implements EntityBlock {
         public DoorControlBlock(BlockBehaviour.Properties properties) {
             super(properties);
-            registerDefaultState(defaultBlockState().setValue(OPEN, false));
+            registerDefaultState(defaultBlockState().setValue(OPEN, false).setValue(FACING, Direction.NORTH));
         }
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(OPEN, FACING); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+        }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
         // Collision only: union of the four Blockbench bounding_box elements.
