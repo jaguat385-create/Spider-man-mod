@@ -1,4 +1,4 @@
-name: Build FNAF Items
+name: Build FNAF Items Fabric
 on:
   push:
     branches: [ main ]
@@ -17,7 +17,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.1.1'
+          gradle-version: '8.7'
       - name: Convert supplied MP3 sounds to Minecraft OGG
         working-directory: FNAF-Items/FNAF-Items
         run: |
@@ -27,10 +27,10 @@ jobs:
           ffmpeg -y -i alavanca.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/alavanca.ogg
           ffmpeg -y -i porta.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/porta.ogg
           ffmpeg -y -i lanterna.mp3 -c:a libvorbis -q:a 5 src/main/resources/assets/fnaf_items/sounds/lanterna.ogg
-      - name: Build mod
+      - name: Build Fabric mod
         working-directory: FNAF-Items/FNAF-Items
         run: gradle --no-daemon build
       - uses: actions/upload-artifact@v4
         with:
-          name: fnaf-items-forge-1.20.1
+          name: fnaf-items-fabric-1.20.1
           path: FNAF-Items/FNAF-Items/build/libs/*.jar
