@@ -26,7 +26,13 @@ def write_textures(project, name):
         if not src.startswith('data:image/'):
             raise ValueError(f'Missing embedded texture for {name}: {i}')
         target.write_bytes(base64.b64decode(src.split(',', 1)[1]))
-        meta.append({'file': target.name, 'width': tex.get('width', 16), 'height': tex.get('height', 16)})
+        # Blockbench stores the PNG at a higher pixel density than its UV canvas.
+        # Use the project's UV resolution (e.g. 64x64 for a 128x128 PNG), otherwise
+        # normalized UVs address only a fraction of the texture in the runtime renderer.
+        resolution = project.get('resolution', {})
+        uv_width = resolution.get('width', tex.get('uv_width', tex.get('width', 16)))
+        uv_height = resolution.get('height', tex.get('uv_height', tex.get('height', 16)))
+        meta.append({'file': target.name, 'width': uv_width, 'height': uv_height})
     if not meta:
         raise ValueError(f'No embedded texture found for {name}')
     return meta
