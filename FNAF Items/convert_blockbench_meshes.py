@@ -1,219 +1,176 @@
 #!/usr/bin/env python3
-"""Convert Blockbench Bedrock mesh projects stored in FNAF Items/ into runtime assets."""
-import base64
-import json
+"""Convert the supplied Blockbench/Bedrock models without simplifying their geometry."""
+import base64, json, math
 from pathlib import Path
 
-ROOT = Path(".")
-SOURCE = ROOT / "FNAF Items"
-OUT = ROOT / "src/main/resources/assets/fnaf_items"
-MESH = OUT / "meshes"
-TEX = OUT / "textures/mesh"
-ANIM = OUT / "animations"
-for folder in (MESH, TEX, ANIM):
-    folder.mkdir(parents=True, exist_ok=True)
+ROOT = Path('.')
+SOURCE = ROOT / 'FNAF Items'
+OUT = ROOT / 'src/main/resources/assets/fnaf_items'
+MESH = OUT / 'meshes'
+TEX = OUT / 'textures/mesh'
+ANIM = OUT / 'animations'
+for folder in (MESH, TEX, ANIM): folder.mkdir(parents=True, exist_ok=True)
 
-MODELS = {
-    "Alavanca": "alavanca",
-    "Porta": "porta",
-    "Lanterna": "lanterna",
+SOURCES = {
+    'alavanca': ('Alavanca.bbmodel', 'Alavanca.geo.json'),
+    'porta': ('Porta.bbmodel', 'Porta.geo.json'),
+    'lanterna': ('Lanterna.bbmodel', 'Lanterna.model.json'),
 }
 
-def decode_texture(source, target):
-    if not source or not source.startswith("data:image/"):
-        raise ValueError(f"Texture source is not an embedded image: {target}")
-    header, payload = source.split(",", 1)
-    target.write_bytes(base64.b64decode(payload))
+def write_textures(project, name):
+    meta=[]
+    for i, tex in enumerate(project.get('textures', [])):
+        target=TEX/(f'{name}_{i}.png' if name=='lanterna' else f'{name}.png')
+        src=tex.get('source','')
+        if not src.startswith('data:image/'):
+            raise ValueError(f'Missing embedded texture for {name}: {i}')
+        target.write_bytes(base64.b64decode(src.split(',',1)[1]))
+        meta.append({'file':target.name,'width':tex.get('width',16),'height':tex.get('height',16)})
+    if not meta: raise ValueError(f'No embedded texture found for {name}')
+    return meta
 
-GEO_MODELS = {
-    "Alavanca": ("alavanca", "Alavanca.geo.json"),
-    "Porta": ("porta", "Porta.geo.json"),
-    "Lanterna": ("lanterna", "Lanterna.geo.json"),
-}
+def rotate_point(p, pivot, rotation):
+    x,y,z=[float(p[i])-float(pivot[i]) for i in range(3)]
+    rx,ry,rz=[math.radians(float(v)) for v in rotation]
+    # Blockbench Euler order: X, then Y, then Z.
+    cy,sy=math.cos(rx),math.sin(rx); y,z=y*cy-z*sy,y*sy+z*cy
+    cy,sy=math.cos(ry),math.sin(ry); x,z=x*cy+z*sy,-x*sy+z*cy
+    cy,sy=math.cos(rz),math.sin(rz); x,y=x*cy-y*sy,x*sy+y*cy
+    return [x+float(pivot[0]),y+float(pivot[1]),z+float(pivot[2])]
 
-for source_name, (output_name, geo_filename) in GEO_MODELS.items():
-    source_path = SOURCE / f"{source_name}.bbmodel"
-    geo_path = SOURCE / geo_filename
-    if not source_path.exists():
-        raise FileNotFoundError(source_path)
-    if not geo_path.exists():
-        raise FileNotFoundError(geo_path)
-
-    project = json.loads(source_path.read_text(encoding="utf-8"))
-    bedrock = json.loads(geo_path.read_text(encoding="utf-8"))
-    geometries = bedrock.get("minecraft:geometry", [])
-    if not geometries:
-        raise ValueError(f"No minecraft:geometry found in {geo_path}")
-    geometry = geometries[0]
-    description = geometry.get("description", {})
-
-    texture_meta = []
-    for index, texture in enumerate(project.get("textures", [])):
-        target = TEX / (f"{output_name}_{index}.png" if output_name == "lanterna" else f"{output_name}.png")
-        decode_texture(texture.get("source", ""), target)
-        texture_meta.append({
-            "file": target.name,
-            "width": texture.get("width", 16),
-            "height": texture.get("height", 16),
-        })
-    if not texture_meta:
-        raise ValueError(f"No embedded textures found in {source_path}")
-
-    meshes = []
-    preserved_bones = []
-    for bone in geometry.get("bones", []):
-        preserved_bones.append({
-            key: bone[key] for key in ("name", "parent", "pivot", "rotation", "mirror", "neverRender")
-            if key in bone
-        })
-        poly_mesh = bone.get("poly_mesh")
-        if not poly_mesh:
-            continue
-
-        positions = poly_mesh.get("positions", [])
-        uvs = poly_mesh.get("uvs", [])
-        normals = poly_mesh.get("normals", [])
-        normalized_uvs = bool(poly_mesh.get("normalized_uvs", False))
-        output_width = float(texture_meta[0]["width"])
-        output_height = float(texture_meta[0]["height"])
-        geo_width = float(description.get("texture_width", output_width))
-        geo_height = float(description.get("texture_height", output_height))
-
-        vertices = {}
-        faces = []
-        for poly in poly_mesh.get("polys", []):
-            face_vertices = []
-            face_uv = {}
-            for corner in poly:
-                if len(corner) < 3:
-                    raise ValueError(f"Malformed polygon corner in {geo_path}, bone {bone.get('name')}")
-                position_index, normal_index, uv_index = map(int, corner[:3])
-                if not 0 <= position_index < len(positions):
-                    raise ValueError(f"Invalid position index in {geo_path}, bone {bone.get('name')}")
-                if not 0 <= uv_index < len(uvs):
-                    raise ValueError(f"Invalid UV index in {geo_path}, bone {bone.get('name')}")
-                if normals and not 0 <= normal_index < len(normals):
-                    raise ValueError(f"Invalid normal index in {geo_path}, bone {bone.get('name')}")
-
-                vertex_id = f"v{position_index}_uv{uv_index}"
-                vertices[vertex_id] = positions[position_index]
-                uv = uvs[uv_index]
-                if normalized_uvs:
-                    pixel_u = float(uv[0]) * geo_width
-                    pixel_v = float(uv[1]) * geo_height
-                else:
-                    pixel_u = float(uv[0]) * output_width / geo_width
-                    pixel_v = float(uv[1]) * output_height / geo_height
-                face_vertices.append(vertex_id)
-                face_uv[vertex_id] = [pixel_u, pixel_v]
-
-            if len(face_vertices) >= 3:
-                faces.append({"vertices": face_vertices, "uv": face_uv, "texture": 0})
-
-        if not faces:
-            continue
-        meshes.append({
-            "name": bone.get("name", "mesh"),
-            "uuid": f"geo_{bone.get('name', 'mesh')}",
-            "bone": bone.get("name"),
-            "origin": bone.get("pivot", [0, 0, 0]),
-            "vertices": vertices,
-            "faces": faces,
-        })
-
-    if not meshes:
-        raise ValueError(f"No polygon meshes found in {geo_path}")
-
-    output = {
-        "format": "fnaf_custom_mesh_v1",
-        "model": output_name,
-        "texture": texture_meta,
-        "bones": preserved_bones,
-        "outliner": project.get("outliner", []),
-        "meshes": meshes,
+def append_box(meshes, name, bone, start, end, faces_uv, source_w, source_h, out_w, out_h, rotation=(0,0,0), pivot=None):
+    x0,y0,z0=[float(v) for v in start]; x1,y1,z1=[float(v) for v in end]
+    lo=[min(x0,x1),min(y0,y1),min(z0,z1)]; hi=[max(x0,x1),max(y0,y1),max(z0,z1)]
+    x0,y0,z0=lo; x1,y1,z1=hi
+    # Face vertices wind outward. Bedrock and Blockbench use the same named face planes.
+    specs={
+      'north':([(x0,y1,z0),(x1,y1,z0),(x1,y0,z0),(x0,y0,z0)]),
+      'south':([(x1,y1,z1),(x0,y1,z1),(x0,y0,z1),(x1,y0,z1)]),
+      'east': ([(x1,y1,z0),(x1,y1,z1),(x1,y0,z1),(x1,y0,z0)]),
+      'west': ([(x0,y1,z1),(x0,y1,z0),(x0,y0,z0),(x0,y0,z1)]),
+      'up':   ([(x0,y1,z1),(x1,y1,z1),(x1,y1,z0),(x0,y1,z0)]),
+      'down': ([(x0,y0,z0),(x1,y0,z0),(x1,y0,z1),(x0,y0,z1)]),
     }
-    (MESH / f"{output_name}.json").write_text(
-        json.dumps(output, separators=(",", ":")), encoding="utf-8"
-    )
+    vertices={}; face_list=[]
+    for side, points in specs.items():
+        uv=faces_uv.get(side)
+        if not uv: continue
+        u,v,du,dv=uv[:4]
+        uv_points=[(u,v),(u+du,v),(u+du,v+dv),(u,v+dv)]
+        uv_rotation=float(uv[4]) if len(uv)>4 else 0.0
+        if uv_rotation:
+            angle=math.radians(uv_rotation); ca,sa=math.cos(angle),math.sin(angle)
+            center_u=u+du/2.0; center_v=v+dv/2.0
+            uv_points=[(center_u+(pu-center_u)*ca-(pv-center_v)*sa, center_v+(pu-center_u)*sa+(pv-center_v)*ca) for pu,pv in uv_points]
+        ids=[]; uv_map={}
+        for j,point in enumerate(points):
+            if pivot is not None and any(abs(float(v))>1e-8 for v in rotation): point=rotate_point(point,pivot,rotation)
+            vid=f'{side}_{j}_{len(meshes)}'
+            vertices[vid]=point
+            ids.append(vid)
+            uv_map[vid]=[float(uv_points[j][0])*out_w/source_w,float(uv_points[j][1])*out_h/source_h]
+        face_list.append({'vertices':ids,'uv':uv_map,'texture':0})
+    if face_list: meshes.append({'name':name,'uuid':f'mesh_{len(meshes)}','bone':bone,'origin':pivot or [0,0,0],'vertices':vertices,'faces':face_list})
 
-for name in ("Alavanca", "Porta"):
-    animation_path = SOURCE / f"{name}.animation.json"
-    if animation_path.exists():
-        target = ANIM / f"{name.lower()}.json"
-        target.write_text(animation_path.read_text(encoding="utf-8"), encoding="utf-8")
+def convert_bedrock(path, out_w, out_h):
+    root=json.loads(path.read_text(encoding='utf-8'))
+    geometry=root['minecraft:geometry'][0]
+    desc=geometry.get('description',{})
+    sw=float(desc.get('texture_width',out_w)); sh=float(desc.get('texture_height',out_h))
+    meshes=[]
+    for bone in geometry.get('bones',[]):
+        name=bone.get('name','')
+        if 'hitbox' in name.lower(): continue
+        for ci,cube in enumerate(bone.get('cubes',[])):
+            origin=cube.get('origin'); size=cube.get('size'); uv=cube.get('uv',{})
+            if not origin or not size: continue
+            end=[float(origin[i])+float(size[i]) for i in range(3)]
+            face_uv={}
+            if isinstance(uv,dict):
+                for side,face in uv.items():
+                    if 'uv' in face and 'uv_size' in face:
+                        face_uv[side]=[face['uv'][0],face['uv'][1],face['uv_size'][0],face['uv_size'][1],face.get('uv_rotation',0)]
+            rot=cube.get('rotation',[0,0,0]); pivot=cube.get('pivot',bone.get('pivot',[0,0,0]))
+            append_box(meshes,f'{name}_{ci}',name,origin,end,face_uv,sw,sh,out_w,out_h,rot,pivot)
+    return meshes,geometry
 
+def convert_blockbench_json(path, out_w, out_h):
+    root=json.loads(path.read_text(encoding='utf-8'))
+    sw,sh=root.get('texture_size',[out_w,[Ý]ÚJNÈY\Ú\ÏV×BÜZK[[Y[[[[Y\]JÛÝÙ]
+	Ù[[Y[ÉË×JJNÝ\Y[[Y[Ù]
+	ÙÛIÊNÈ[Y[[Y[Ù]
+	ÝÉÊNÈXÙ\ÏY[[Y[Ù]
+	ÙXÙ\ÉËßJBYÝÝ\ÜÝ[ÛÛ[YBXÙWÝ]^ßBÜÚYKXÙH[XÙ\Ë][\Ê
+N]YXÙKÙ]
+	Ý]ÊBY][[]OOMXÙWÝ]ÜÚYWOVÝ]ÌK]ÌWKØ]
+]ÌJKYØ]
+]ÌJKØ]
+]Ì×JKYØ]
+]ÌWKXÙKÙ]
+	ÜÝ][ÛË
+WBÝ][ÛY[[Y[Ù]
+	ÜÝ][ÛËßJBY	Ø[ÛIÈ[Ý][Û^\Ï\Ý][ÛÙ]
+	Ø^\ÉË	ÞIÊNÈVÌNÈÉÞ^Ë[^
+^\ÊWO\Ý][ÛÉØ[ÛI×B[ÙNVÜÝ][ÛÙ]
+	Þ	Ë
+KÝ][ÛÙ]
+	ÞIË
+KÝ][ÛÙ]
+	ÞË
+WB]Ý\Ý][ÛÙ]
+	ÛÜYÚ[ËÊØ]
+Ý\ÚWJJÙØ]
+[ÚWJJKÌÜH[[ÙJÊWJB\[ØÞ
+Y\Ú\ËÛ[\WÞÙZ_IËÛKÝ\[XÙWÝ]ÝËÚÝ]ÝËÝ]Ú]Ý
+B]\Y\Ú\ËÛÝYÞØÝ[ÊÝXJNÏXÝXVÉÛÜYÚ[×NÈÏXÝXVÉÜÚ^I×B[ÏVÖÙØ]
+ÖÚWJKØ]
+ÖÚWJJÙØ]
+ÖÚWJWHÜH[[ÙJÊWB]\ÛZ[[ÖÚWJHÜH[[ÙJÊWJÖÛX^
+[ÖÚWJHÜH[[ÙJÊWBYX×ØÞ
+Ý[ÊNLKLKOXÝ[Â]\ÌJÞÌMLÌMK^KÌMJÞKÌMLKÌMK^ÌMBÜ[YK
+^\WÜÚXÝ[Ù[Ù[JH[ÓÕTÑTË][\Ê
+NÚXÝZÛÛØYÊ
+ÓÕTÑKÝ^\WÜÚXÝ
+KXYÝ^
+[ÛÙ[ÏIÝ]N	ÊJB^\WÛY]O]Ü]WÝ^\\ÊÚXÝ[YJBY[YH[
+	Ø[][ØIË	ÜÜIÊNY\Ú\ËÙ[ÛY]OXÛÛ\ØYØÚÊÓÕTÑKÛ[Ù[Ù[K^\WÛY]VÌVÉÝÚY	×K^\WÛY]VÌVÉÚZYÚ	×JBÛ\ÏVÞÚÎÚ×HÜÈ[
+	Û[YIË	Ü\[	Ë	Ü]Ý	Ë	ÜÝ][ÛÊHYÈ[HÜ[Ù[ÛY]KÙ]
+	ØÛ\ÉË×JWB[ÙNY\Ú\Ë[Ù[XÛÛ\ØØÚØ[ÚÚÛÛÓÕTÑKÛ[Ù[Ù[K^\WÛY]VÌVÉÝÚY	×K^\WÛY]VÌVÉÚZYÚ	×JBÛ\ÏV×BYÝY\Ú\ÎZ\ÙH[YQ\ÜÓÈ[\XHÝXHÙ[ÛY]H[Û[Ù[Ù[_IÊBÝ]]^ÉÙÜX]	ÎÙYØÝ\ÝÛWÛY\ÚÝIË	Û[Ù[	Î[YK	Ý^\IÎ^\WÛY]K	ØÛ\ÉÎÛ\Ë	ÛÝ][\Î×K	ÛY\Ú\ÉÎY\Ú\ßB
+QTÒÙÞÛ[Y_KÛÛÊKÜ]WÝ^
+ÛÛ[\ÊÝ]]Ù\\]ÜÏJ	Ë	Ë	ÎÊJK[ÛÙ[ÏIÝ]N	ÊBÜ[YH[
+	Ð[][ØIË	ÔÜIÊNTÓÕTÑKÙÞÛ[Y_K[[X][ÛÛÛÂY^\ÝÊ
+N
+SSKÙÞÛ[YKÝÙ\
+_KÛÛÊKÜ]WÝ^
+XYÝ^
+[ÛÙ[ÏIÝ]N	ÊK[ÛÙ[ÏIÝ]N	ÊB]\ÙÙ[ÏZÛÛØYÊ
+ÓÕTÑKÉÐ[][ØKÙ[ËÛÛÊKXYÝ^
+[ÛÙ[ÏIÝ]N	ÊJVÉÛZ[XÜYÙ[ÛY]I×VÌB]\Ú][^
+Ü[]\ÙÙ[ÖÉØÛ\É×HYÙ]
+	Û[YIË	ÉÊKÝÙ\
+OOIÚ]Þ	ÊB]\ØÞ\ÏVÛX×ØÞ
+ÞØÝ[ÊÊJHÜÈ[]\Ú]Ù]
+	ØÝX\ÉË×JWBÛÜÙÙ[ÏZÛÛØYÊ
+ÓÕTÑKÉÔÜKÙ[ËÛÛÊKXYÝ^
+[ÛÙ[ÏIÝ]N	ÊJVÉÛZ[XÜYÙ[ÛY]I×VÌBÛÜØÛO[^
+Ü[ÛÜÙÙ[ÖÉØÛ\É×HYÙ]
+	Û[YIÊOOIÔÜIÊBÛÜØÞ\ÏVÛX×ØÞ
+ÞØÝ[ÊÊJHÜÈ[ÛÜØÛKÙ]
+	ØÝX\ÉË×JWB[\ÏVÉÜXÚØYÙHÛÛKY][\ÎÉË	ÉË	Ú[\Ü]Z[XÜYÛÜ\ËÚ\\ËÚ\\ÎÉË	Ú[\Ü]Z[XÜYÛÜ\ËÚ\\ËÞ[Ú\NÉË	ÉË	ËÊÙ[\]YÛÛ\Ú[ÛÚ\\ÈÛHHÝ\YYØÚØ[Ú]ÞÔÜHÙ[ÛY]K
+ÉË	ÜXXÈ[[Û\ÜÈY[Ù[]Þ\ÈÉË	È]]HY[Ù[]Þ\Ê
+HßI×BÜÙ^KÞ\È[Ê	ÐSUSÐIË]\ØÞ\ÊK
+	ÔÔIËÛÜØÞ\ÊWN[\Ë\[
+ÈXXÈÝ]XÈ[[Þ[Ú\HÚÙ^_HHÛÛX[J]ÈÝXV×V×^ÞÉÊBÜÞ[Þ\Î[\Ë\[
+	ÈÉÊÉË	ËÚ[ÞÝLQ	ÈÜ[Þ
+JÉßK	ÊB[\Ë\[
+	ÈJNÉÊB[\È
+ÏHÉÉË	È]]HÝ]XÈÞ[Ú\HÛÛX[JÝXV×V×HÞ\ÊHÉË	ÈÞ[Ú\H\Ý[HÚ\\Ë[\J
+NÉË	ÈÜ
+ÝXV×HÞÞ\ÊH\Ý[HÚ\\ËÜ\Ý[Ú\\ËÞ
+ÞÌKÞÌWKÞÌKÞÌ×KÞÍKÞÍWJJNÉË	È]\\Ý[ÉË	ÈIË	ßIË	É×BÙ[TÓÕÉÜÜËÛXZ[Ú]KØØÛÛKÙY][\ËÑY[Ù[]Þ\Ë]IÎÈÙ[\[ZÙ\\[ÏUYK^\ÝÛÚÏUYJNÈÙ[Ü]WÝ^
+	×ËÚ[[\ÊK[ÛÙ[ÏIÝ]N	ÊB[
+	ÐÛÛ\YÝ\YYÝXÚY[Ù[ÈÚ]Ý]Y\ÚÚ[\YXØ][ÛÊBÜ[YH[ÓÕTÑTÎ[
+[YK[ÛÛØYÊ
+QTÒÙÞÛ[Y_KÛÛÊKXYÝ^
 
-def minecraft_box(element):
-    start = element.get("from")
-    end = element.get("to")
-    if not start or not end:
-        raise ValueError(f"Invalid bounding_box element in model: {element.get('name')}")
-    xs = sorted((0.5 + float(start[0]) / 16.0, 0.5 + float(end[0]) / 16.0))
-    ys = sorted((float(start[1]) / 16.0, float(end[1]) / 16.0))
-    zs = sorted((0.5 - float(start[2]) / 16.0, 0.5 - float(end[2]) / 16.0))
-    return [xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]]
-
-
-def minecraft_bone_box(geo_path, bone_name):
-    bedrock = json.loads(geo_path.read_text(encoding="utf-8"))
-    geometry = bedrock["minecraft:geometry"][0]
-    bone = next((b for b in geometry.get("bones", []) if b.get("name") == bone_name), None)
-    if bone is None or not bone.get("poly_mesh", {}).get("positions"):
-        raise ValueError(f"Missing polygon mesh for collision bone {bone_name} in {geo_path}")
-    positions = bone["poly_mesh"]["positions"]
-    mins = [min(float(point[i]) for point in positions) for i in range(3)]
-    maxs = [max(float(point[i]) for point in positions) for i in range(3)]
-    xs = sorted((0.5 + mins[0] / 16.0, 0.5 + maxs[0] / 16.0))
-    ys = sorted((mins[1] / 16.0, maxs[1] / 16.0))
-    zs = sorted((0.5 - mins[2] / 16.0, 0.5 - maxs[2] / 16.0))
-    return [xs[0], ys[0], zs[0], xs[1], ys[1], zs[1]]
-
-
-lever_project = json.loads((SOURCE / "Alavanca.bbmodel").read_text(encoding="utf-8"))
-lever_boxes = [
-    minecraft_box(element)
-    for element in lever_project.get("elements", [])
-    if element.get("type") == "bounding_box" or element.get("name") == "bounding_box"
-]
-if not lever_boxes:
-    raise ValueError("No bounding_box elements found in Alavanca.bbmodel")
-
-hitboxes = {
-    "ALAVANCA": lever_boxes,
-    "PORTA": [minecraft_bone_box(SOURCE / "Porta.geo.json", "Porta")],
-}
-
-java_lines = [
-    "package br.com.fnafitems;",
-    "",
-    "import net.minecraft.world.phys.shapes.Shapes;",
-    "import net.minecraft.world.phys.shapes.VoxelShape;",
-    "",
-    "/** Generated collision-only shapes: lever bounding_box and the movable door bone mesh. */",
-    "public final class FnafModelHitboxes {",
-    "    private FnafModelHitboxes() {}",
-]
-for key, boxes in hitboxes.items():
-    java_lines.append(f"    public static final VoxelShape {key} = combine(new double[][]{{")
-    for box in boxes:
-        java_lines.append("            {" + ", ".join(f"{value:.10f}D" for value in box) + "},")
-    java_lines.append("    });")
-java_lines += [
-    "",
-    "    private static VoxelShape combine(double[][] boxes) {",
-    "        VoxelShape result = Shapes.empty();",
-    "        for (double[] box : boxes) {",
-    "            result = Shapes.or(result, Shapes.box(box[0], box[1], box[2], box[3], box[4], box[5]));",
-    "        }",
-    "        return result;",
-    "    }",
-    "}",
-    "",
-]
-generated = ROOT / "src/main/java/br/com/fnafitems/FnafModelHitboxes.java"
-generated.parent.mkdir(parents=True, exist_ok=True)
-generated.write_text("\n".join(java_lines), encoding="utf-8")
-
-print("Converted Blockbench mesh assets:")
-for name in MODELS.values():
-    print(f" - {name}: {MESH / (name + '.json')}")
+JVÉÛY\Ú\É×JK	ÛY\Ú\ÉÊB
