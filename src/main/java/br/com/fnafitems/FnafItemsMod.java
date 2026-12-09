@@ -115,6 +115,31 @@ public class FnafItemsMod implements ModInitializer {
         return false;
     }
 
+    private static VoxelShape rotateShape(VoxelShape shape, Direction facing) {
+        if (facing == Direction.SOUTH) return shape;
+        VoxelShape result = Shapes.empty();
+        for (net.minecraft.world.phys.AABB box : shape.toAabbs()) {
+            double minX = 1.0D, minZ = 1.0D, maxX = 0.0D, maxZ = 0.0D;
+            double[][] corners = {
+                    {box.minX, box.minZ}, {box.minX, box.maxZ},
+                    {box.maxX, box.minZ}, {box.maxX, box.maxZ}
+            };
+            for (double[] corner : corners) {
+                double x = corner[0], z = corner[1], rx, rz;
+                switch (facing) {
+                    case WEST -> { rx = 1.0D - z; rz = x; }
+                    case NORTH -> { rx = 1.0D - x; rz = 1.0D - z; }
+                    case EAST -> { rx = z; rz = 1.0D - x; }
+                    default -> { rx = x; rz = z; }
+                }
+                minX = Math.min(minX, rx); maxX = Math.max(maxX, rx);
+                minZ = Math.min(minZ, rz); maxZ = Math.max(maxZ, rz);
+            }
+            result = Shapes.or(result, Shapes.box(minX, box.minY, minZ, maxX, box.maxY, maxZ));
+        }
+        return result;
+    }
+
     public static class SwitchBlock extends Block implements EntityBlock {
         public SwitchBlock(BlockBehaviour.Properties properties) {
             super(properties);
@@ -122,14 +147,14 @@ public class FnafItemsMod implements ModInitializer {
         }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(POWERED, FACING); }
         @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection());
         }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new FnafMeshBlockEntity(pos, state); }
         @Override public RenderShape getRenderShape(BlockState state) { return RenderShape.INVISIBLE; }
         // Collision only: generated from the model's Blockbench bounding_box element.
         private static final VoxelShape LEVER_SHAPE = FnafModelHitboxes.ALAVANCA;
         @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return LEVER_SHAPE;
+            return rotateShape(LEVER_SHAPE, state.getValue(FACING));
         }
         @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return LEVER_SHAPE;
@@ -167,7 +192,7 @@ public class FnafItemsMod implements ModInitializer {
         // Collision only: union of the four Blockbench bounding_box elements.
         private static final VoxelShape DOOR_LEAF_SHAPE = FnafModelHitboxes.PORTA;
         @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-            return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
+            return state.getValue(OPEN) ? Shapes.empty() : rotateShape(DOOR_LEAF_SHAPE, state.getValue(FACING));
         }
         @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             return state.getValue(OPEN) ? Shapes.empty() : DOOR_LEAF_SHAPE;
