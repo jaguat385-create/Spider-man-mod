@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -42,6 +43,7 @@ public final class FnafMeshBlockRenderer implements BlockEntityRenderer<FnafMesh
 
         poseStack.pushPose();
         poseStack.translate(0.5D, 0.0D, 0.5D);
+        poseStack.mulPose(Axis.YP.rotationDegrees(state.getValue(FnafItemsMod.FACING).toYRot()));
         poseStack.scale(1.0F / 16.0F, 1.0F / 16.0F, -1.0F / 16.0F);
         double now = Minecraft.getInstance().level == null ? 0.0D
                 : Minecraft.getInstance().level.getGameTime() + partialTick;
