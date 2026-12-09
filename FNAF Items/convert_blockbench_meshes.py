@@ -175,7 +175,7 @@ lines += [
 ]
 generated = ROOT/'src/main/java/br/com/fnafitems/FnafModelHitboxes.java'
 generated.parent.mkdir(parents=True, exist_ok=True)
-generated.write_text('\\n'.join(lines), encoding='utf-8')
+generated.write_text('\n'.join(lines), encoding='utf-8')
 
 print('Converted explicit cuboids:')
 for name in SOURCES:
